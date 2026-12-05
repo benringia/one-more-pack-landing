@@ -1,0 +1,1078 @@
+/* One More Pack page: the sections. Every rule here is an end state (what a visitor sees with no script,
+   with reduced motion, and when an animation finishes); scripts animate from start states back to these. */
+
+/* ---------- Hero: the night shop and the pack on the counter ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  min-height: max(40rem, 100svh);
+  padding: 6rem var(--gutter) 3rem;
+}
+
+.hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  filter: brightness(0.62) saturate(1.08) blur(2px);
+  transform: scale(1.03);
+}
+
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgb(26 19 64 / 0.7) 0%, rgb(26 19 64 / 0.35) 32%, rgb(26 19 64 / 0.55) 70%, var(--night) 100%);
+}
+
+/* The hit card's rarity light washes the shop (opening.js sets data-rarity on it) */
+.hero__wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(52% 58% at 50% 56%, var(--rarity, transparent), transparent 72%);
+}
+
+.hero__inner {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "opening"
+    "copy";
+  gap: 1.5rem;
+}
+
+.hero h1 {
+  grid-area: title;
+  font-size: var(--step-4);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+  color: var(--parchment);
+  text-shadow: 0 0.04em 0.25em rgb(10 5 30 / 0.5);
+}
+
+.hero__copy {
+  grid-area: copy;
+  max-width: 32rem;
+}
+
+.hero__copy > p:first-child {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.hero__copy .button {
+  margin-top: 1.75rem;
+}
+
+.hero__odds {
+  margin-top: 1.25rem;
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    min-height: clamp(44rem, 100svh, 62rem);
+    padding-top: 6.5rem;
+  }
+
+  .hero__shade {
+    background:
+      linear-gradient(180deg, transparent 72%, var(--night) 100%),
+      linear-gradient(90deg, rgb(26 19 64 / 0.94) 0%, rgb(26 19 64 / 0.8) 33%, rgb(26 19 64 / 0.15) 60%, rgb(26 19 64 / 0) 100%),
+      radial-gradient(60% 40% at 68% 80%, rgb(240 200 100 / 0.28), transparent 70%);
+  }
+
+  .hero__wash {
+    background: radial-gradient(42% 60% at 70% 52%, var(--rarity, transparent), transparent 72%);
+  }
+
+  .hero__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "title opening"
+      "copy opening";
+    column-gap: var(--gutter);
+    row-gap: 1.75rem;
+    align-items: center;
+  }
+
+  .hero h1 {
+    align-self: end;
+  }
+
+  .hero__copy {
+    align-self: start;
+  }
+}
+
+/* ---------- The opening: hint, pack (or the five cards), result, open one more ---------- */
+
+.opening {
+  grid-area: opening;
+  container: opening / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "hint"
+    "stage"
+    "result"
+    "again";
+  grid-template-rows: auto auto auto auto;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+}
+
+.opening > .pack,
+.opening > .pull {
+  grid-area: stage;
+  align-self: center;
+}
+
+/* Its space is kept from the first paint, and opening.js shows it once the strip works.
+   With no script there are no instructions for a pack that can't open. */
+.opening__hint {
+  grid-area: hint;
+  /* room for the first hint's lines (the longest), so the shorter ones after it never move what's below;
+     the text sits at the bottom, next to the pack */
+  display: grid;
+  align-content: end;
+  position: relative;
+  isolation: isolate;
+  min-height: 2lh;
+  max-width: 24rem;
+  margin-bottom: 0.25rem;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--text);
+  /* It sits on the lit shop, a lantern right behind it on wide screens: a halo round the letters and a shadow pool
+     behind them (::before) keep every pixel round each letter at 4.5:1 or more */
+  text-shadow: 0 0 0.15em var(--night-deep), 0 0 0.4em rgb(19 14 48 / 0.9), 0 0 0.9em rgb(19 14 48 / 0.7);
+  visibility: hidden;
+}
+
+.opening__hint::before {
+  content: "";
+  position: absolute;
+  inset: -0.75em -2em;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(19 14 48 / 0.5), rgb(19 14 48 / 0.3) 60%, transparent);
+  pointer-events: none;
+}
+
+.no-js .opening__hint {
+  display: none;
+}
+
+.opening[data-ready] .opening__hint {
+  visibility: visible;
+}
+
+/* below about 19.5rem the first hint takes three lines */
+@container opening (width < 19.5rem) {
+  .opening__hint {
+    min-height: 3lh;
+  }
+}
+
+.pull__result {
+  grid-area: result;
+  max-width: 28ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.opening__again {
+  grid-area: again;
+  align-self: end;
+}
+
+/* The states: sealed (and tearing) shows the pack; opening, revealed and again (the row fading out for the next
+   pack) show the cards; revealed hides the pack. The cards, the result line and the button take their space the
+   moment the pack tears (a change the visitor caused), never later, so nothing shifts while they read. Computers
+   keep that space all along. */
+.pull {
+  display: none;
+}
+
+.opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) .pull {
+  display: grid;
+}
+
+.opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) {
+  grid-template-rows: auto auto auto 3.75rem;
+}
+
+.opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) .pull__result {
+  min-height: 2.7em;
+  margin-top: 1rem;
+}
+
+.opening[data-state="revealed"] .pack {
+  visibility: hidden;
+}
+
+/* An opened pack leaves a tint of its hit card's light in the shop, stronger the rarer the card */
+.hero:has(.opening:is([data-state="revealed"], [data-state="again"])) .hero__wash {
+  opacity: var(--rarity-tint);
+}
+
+/* While a pack opens, the shop's light changes: those layers are ready for it. Not while tearing: a press passes
+   through tearing on its way to opening, and each change of layers costs the tap time */
+.hero:has(.opening[data-state="opening"]) :is(.hero__backdrop, .hero__wash) {
+  will-change: opacity;
+}
+
+/* So are the pieces GSAP moves. A tween's first write would otherwise change how a piece stacks, which takes a new
+   layout, and GSAP reads styles between its writes: inside .opening, a size container, each read waits for that
+   layout (three in a phone's tap before these) */
+.opening[data-state="opening"] :is(.pack__top, .pull > .card, .card__inner, .card__shine) {
+  will-change: transform;
+}
+
+.opening[data-state="opening"] :is(.opening__hint, .pack__glow) {
+  will-change: opacity;
+}
+
+/* The row starts behind the pack, as the cards rise out of it (opening.js lifts the pack above it, then the row
+   above the pack) */
+.opening[data-state="opening"] .pull {
+  z-index: 0;
+}
+
+@media (min-width: 60rem) {
+  .opening {
+    grid-template-rows: auto auto auto 3.75rem;
+  }
+
+  .pull__result {
+    min-height: 2.7em;
+    margin-top: 1rem;
+  }
+}
+
+/* ---------- The pack on the counter (its look is in base.css) ---------- */
+
+.pack {
+  width: clamp(10.5rem, 34cqi, 16.5rem);
+  margin-block: 1.5rem 2rem;
+  transform: rotate(-5deg);
+}
+
+/* What the finger grabs: the whole strip and the tab, at least 48 px tall */
+.pack__strip {
+  position: absolute;
+  top: -3cqi;
+  left: 0;
+  right: -14cqi;
+  height: max(3rem, 22cqi);
+  padding: 0;
+  border: 0;
+  border-radius: 2cqi;
+  background: transparent;
+  cursor: grab;
+  /* a drag here tears the pack instead of scrolling the page (only here: the rest of the hero scrolls) */
+  touch-action: none;
+}
+
+.opening[data-state="tearing"] .pack__strip {
+  cursor: grabbing;
+}
+
+/* On the pack's foil the lamp ring alone fades in places: a dark band either side of it (the shadow, under the ring)
+   keeps it clear on anything */
+.pack__strip:focus-visible {
+  box-shadow: 0 0 0 9px var(--night-deep);
+}
+
+/* Torn, the strip does nothing: its focus ring leaves with the top (focus moves to "Open one more" once the cards
+   are out) instead of floating over them */
+.opening[data-state="opening"] .pack__strip {
+  outline-color: transparent;
+  box-shadow: 0 0 0 9px transparent;
+  transition: outline-color 0.2s, box-shadow 0.2s;
+}
+
+/* ---------- Cards: the face is shared by the pull, the glass case and the set ---------- */
+
+.face {
+  container: face / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  aspect-ratio: 0.7;
+  padding: 4%;
+  border-radius: 7% / 5%;
+  background: linear-gradient(155deg, var(--frame-a, #fff), var(--frame-b, #bec4d4));
+  box-shadow: 0 0.6rem 1.5rem rgb(8 4 24 / 0.45);
+}
+
+[data-foil] .face {
+  background: var(--foil);
+}
+
+.face > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 28%;
+  border-radius: 4cqi;
+  background: var(--plum);
+}
+
+.face__name {
+  margin-top: 3.5cqi;
+  padding: 2.4cqi 3cqi 2.8cqi;
+  border-radius: 3cqi;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(0.6875rem, 9.5cqi, 1.375rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--parchment);
+  background: var(--plum);
+}
+
+/* ---------- The pull: five cards, the hit card in the middle ---------- */
+
+/* (shown as a grid only while opening or revealed: see the states above) */
+.pull {
+  width: min(100%, 44rem);
+  grid-template-columns: 1fr 1fr 1.55fr 1fr 1fr;
+  grid-template-areas: "a b hit c d";
+  align-items: end;
+  gap: 2.4cqi;
+  padding-block: 1.5rem;
+}
+
+.pull > :nth-child(1) { grid-area: a; rotate: -7deg; translate: 0 9%; }
+.pull > :nth-child(2) { grid-area: b; rotate: -3.5deg; translate: 0 2.5%; }
+.pull > :nth-child(3) { grid-area: c; rotate: 3.5deg; translate: 0 2.5%; }
+.pull > :nth-child(4) { grid-area: d; rotate: 7deg; translate: 0 9%; }
+.pull > :nth-child(5) { grid-area: hit; translate: 0 -4%; z-index: 1; }
+
+/* Narrow: the four on top, the hit card big below them */
+@container opening (width < 34rem) {
+  .pull {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "a b c d"
+      "hit hit hit hit";
+    gap: 5cqi 3cqi;
+  }
+
+  .pull > :nth-child(-n + 4) { translate: none; rotate: none; }
+  .pull > :nth-child(5) { justify-self: center; width: 46%; translate: none; }
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+}
+
+.card__face {
+  overflow: hidden;
+}
+
+/* The hit card's light round its edges in its rarity colour (opening.js adds it, and fades it in before the flip) */
+.card__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7% / 5%;
+  box-shadow:
+    0 0 1.4rem 0.3rem var(--rarity),
+    0 0 3.5rem 0.9rem color-mix(in srgb, var(--rarity) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opening:is([data-state="revealed"], [data-state="again"]) .card__light {
+  opacity: var(--rarity-glow);
+}
+
+.opening[data-state="opening"] .card__light {
+  will-change: opacity;
+}
+
+/* One band of light across a Legendary or foil hit card, the first time one is pulled (opening.js runs it) */
+.card__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 0.42) 47%, rgb(255 255 255 / 0.58) 50%, rgb(255 255 255 / 0.42) 53%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card__inner {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.card__face,
+.card__back {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.card__back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 7% / 5%;
+  transform: rotateY(180deg);
+  box-shadow: 0 0.6rem 1.5rem rgb(8 4 24 / 0.45);
+}
+
+.card__back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- The story: sell it, summon it, take it to the bosses (stacked; story.js pins it) ---------- */
+
+.story {
+  padding: var(--section) var(--gutter) 0;
+}
+
+.story__stage {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/* Stacked, each beat sits beside its own scene: the two columns' children join one grid */
+.story__copy,
+.story__visual {
+  display: contents;
+}
+
+.beat {
+  max-width: var(--measure);
+}
+
+.beat p {
+  margin-top: 1rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.beat[data-beat="sell"] { order: 1; }
+.scene--sell { order: 2; }
+.beat[data-beat="summon"] { order: 3; margin-top: clamp(2.5rem, 1rem + 6vw, 4rem); }
+.scene--summon { order: 4; }
+.beat[data-beat="bosses"] { order: 5; margin-top: clamp(2.5rem, 1rem + 6vw, 4rem); }
+.scene--bosses { order: 6; }
+.story__progress { order: 7; }
+
+@media (min-width: 60rem) {
+  .story__stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(4rem, 8vw, 7rem) var(--gutter);
+    align-items: center;
+  }
+
+  .beat[data-beat="sell"] { grid-area: 1 / 1; }
+  .scene--sell { grid-area: 1 / 2; }
+  .beat[data-beat="summon"] { grid-area: 2 / 1; margin-top: 0; }
+  .scene--summon { grid-area: 2 / 2; }
+  .beat[data-beat="bosses"] { grid-area: 3 / 1; margin-top: 0; }
+  .scene--bosses { grid-area: 3 / 2; }
+  .story__progress { grid-area: 4 / 1; margin-top: -2rem; }
+}
+
+/* never taller than the screen (a phone on its side): the width follows the height */
+.scene {
+  container: scene / inline-size;
+  position: relative;
+  overflow: hidden;
+  width: min(100%, calc((100svh - 2rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--plum);
+  box-shadow: 0 1.5rem 3rem rgb(8 4 24 / 0.45);
+}
+
+/* the picture fills its scene whatever the scene's shape (in flow, its auto height would leave the img at 16:9) */
+.scene > picture {
+  position: absolute;
+  inset: 0;
+}
+
+.scene__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* cut to 4:3 on phones: keep the player with Voidmaw, and the Hydra with the phoenix */
+.scene--summon .scene__img {
+  object-position: 10% 50%;
+}
+
+.scene--bosses .scene__img {
+  object-position: 55% 50%;
+}
+
+/* The sell scene: the shop dimmed behind a lit glass case (taller on phones, so the case can be bigger) */
+@media (max-width: 59.99rem) {
+  .scene--sell {
+    width: min(100%, calc((100svh - 2rem) * 4 / 3));
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@container scene (width < 36rem) {
+  .case {
+    width: 34cqi;
+    bottom: 10%;
+  }
+}
+
+.scene--sell .scene__img {
+  filter: brightness(0.5) saturate(1.05) blur(2px);
+  transform: scale(1.04);
+}
+
+.case {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 25cqi;
+  aspect-ratio: 0.66;
+  translate: -50% 0;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 1.2cqi;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.08));
+  box-shadow:
+    inset 0 0 2.4cqi rgb(255 255 255 / 0.12),
+    0 2cqi 5cqi rgb(0 0 0 / 0.45);
+}
+
+/* the lamp above the case */
+.case::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 35%;
+  background: radial-gradient(70% 60% at 50% 0%, rgb(240 200 100 / 0.55), transparent 72%);
+}
+
+/* the plinth */
+.case::after {
+  content: "";
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  bottom: -6%;
+  height: 8%;
+  border-radius: 0.8cqi;
+  background: linear-gradient(#45336b, #261a42);
+  box-shadow: 0 1cqi 2cqi rgb(0 0 0 / 0.5);
+}
+
+.case__card {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 11%;
+}
+
+/* beside the case, never over the card */
+.price-tag {
+  position: absolute;
+  left: 100%;
+  bottom: 22%;
+  margin-left: 2cqi;
+  white-space: nowrap;
+  padding: 0.6em 0.9em 0.65em;
+  border-radius: 0.5em;
+  font-family: var(--font-display);
+  font-size: max(0.9375rem, 2.6cqi);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--plum);
+  background: var(--lamp);
+  box-shadow: inset 0 -0.18em 0 var(--lamp-edge), 0 0.8cqi 2cqi rgb(0 0 0 / 0.4);
+  rotate: -6deg;
+}
+
+.cash {
+  position: absolute;
+  left: 3cqi;
+  top: 3cqi;
+  display: grid;
+  padding: 0.55em 0.9em 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 0.75em;
+  background: rgb(25 18 40 / 0.82);
+  font-size: max(0.75rem, 1.6cqi);
+  line-height: 1.2;
+}
+
+.cash__label {
+  color: var(--text-faint);
+}
+
+.cash__value {
+  font-family: var(--font-display);
+  font-size: 2em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lamp);
+}
+
+/* Pish, standing still beside the last beat (story.js walks him along the progress line). His trot is one picture of
+   twelve square frames, four across and three down: the box shows one frame, and story.js moves the picture inside
+   it to change frames. */
+.story__pish {
+  display: block;
+  overflow: hidden;
+  width: clamp(5rem, 4rem + 3vw, 7rem);
+  aspect-ratio: 1;
+}
+
+.story__sheet {
+  width: 400%;
+  max-width: none;
+  height: 300%;
+}
+
+/* ---------- The story, pinned (story.js sets .story--pinned while the page moves and the screen is tall enough):
+   one screen with the three beats in one place, the copy and the scenes swapped as you scroll ---------- */
+
+/* the stage centres itself on the screen, so the section needs no space of its own above it */
+.story--pinned {
+  padding-top: 0;
+}
+
+.story--pinned .story__stage {
+  container-type: inline-size;
+  height: 100vh;
+  height: 100svh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, auto) auto;
+  align-content: center;
+  align-content: safe center;
+  gap: clamp(1rem, 3svh, 1.75rem);
+  padding-block: clamp(1rem, 4svh, 2.5rem);
+}
+
+.story--pinned .story__copy,
+.story--pinned .story__visual {
+  display: grid;
+}
+
+.story--pinned .story__copy {
+  grid-area: 1 / 1;
+}
+
+/* the beats share one place, lined up at the top so the headline doesn't move between them */
+.story--pinned .beat {
+  grid-area: 1 / 1;
+  align-self: start;
+  margin-top: 0;
+}
+
+/* Phones: copy, scene and Pish as one block in the middle of the screen. The scenes are 4:3 and as wide as the stage
+   (75cqw tall: cqw is the stage's width); on a short screen their row gives up what the copy and Pish need, and
+   the scenes shrink to fit it. The visual is a size container, so it needs its own height (and stretches to its row:
+   centred, it would have none). */
+.story--pinned .story__visual {
+  grid-area: 2 / 1;
+  align-self: stretch;
+  height: 75cqw;
+  max-height: 100%;
+  position: relative;
+  overflow: clip;
+  container-type: size;
+}
+
+/* at the start, so a scene narrower than the stage (a tall tablet) keeps the copy's left edge */
+.story--pinned .scene {
+  grid-area: 1 / 1;
+  place-self: start;
+  width: min(100cqw, 133.33cqh);
+  aspect-ratio: 4 / 3;
+}
+
+.story--pinned .story__progress {
+  grid-area: 3 / 1;
+  position: relative;
+  margin-top: 0;
+}
+
+/* Wider: copy beside the scene, its headline level with the scene's top and Pish's line with its bottom, the
+   whole block centred on the screen (the stage's width caps the scene's height; PINNABLE in story.js keeps short
+   screens unpinned) */
+@media (min-width: 60rem) {
+  .story--pinned .story__stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: start;
+    gap: 1.5rem var(--gutter);
+    padding-block: 1.5rem;
+  }
+
+  .story--pinned .story__visual {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    height: auto;
+    max-height: none;
+    container-type: normal;
+  }
+
+  .story--pinned .scene {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .story--pinned .story__progress {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+}
+
+/* The line Pish walks along, filling with lamplight as the story goes (made by story.js) */
+.story__track {
+  position: absolute;
+  inset: auto 0 21% 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.story__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lamp);
+  transform-origin: 0 50%;
+}
+
+/* The case card lifted out of its case for the summon: a copy above the scenes (made by story.js; the scenes clip
+   their own contents). Hidden once the summon scene is open. */
+.story__lift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The shop's cash while it rolls (made by story.js): a column per character, each a strip of the characters it
+   passes on the way to the new value. One line shows; the strips fade out at its edges. */
+.roll {
+  display: inline-flex;
+  height: 1.2em;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.roll__strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.roll__strip > span {
+  height: 1.2em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* ---------- The set ---------- */
+
+.set {
+  padding: var(--section) var(--gutter) 0;
+}
+
+.set__head,
+.set__tools,
+.set__grid {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+}
+
+.set__head {
+  display: grid;
+  gap: 1rem;
+}
+
+.set__head p {
+  max-width: var(--measure);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.set__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+
+.set__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.set__count {
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+/* positioned: the cards a filter moves are placed against it while they move */
+.set__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem 0.875rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .set__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.25rem 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .set__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.set-card {
+  container: set-card / inline-size;
+  min-width: 0;
+}
+
+/* filtered out (set.js). A class, not [hidden]: that one is !important, and Flip shows a leaving card while it
+   fades by setting its display inline */
+.set-card--out {
+  display: none;
+}
+
+.set-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin-top: 0.625rem;
+  font-size: var(--step--1);
+  line-height: 1.35;
+  color: var(--text-faint);
+}
+
+/* narrow cards: rarity over element, the same two lines on every card */
+@container set-card (width < 10rem) {
+  .set-card__meta {
+    flex-direction: column;
+  }
+}
+
+.set-card__rarity {
+  font-weight: 700;
+  color: var(--rarity);
+}
+
+/* ---------- The trailer ---------- */
+
+/* Like a story beat: words on the left, the video on the right */
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "frame"
+    "desc";
+  padding: var(--section) max(var(--gutter), (100% - var(--wide)) / 2) 0;
+}
+
+.watch h2 {
+  grid-area: title;
+}
+
+@media (min-width: 60rem) {
+  .watch {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "title frame"
+      "desc frame";
+    column-gap: var(--gutter);
+    align-items: center;
+  }
+
+  .watch h2 {
+    align-self: end;
+  }
+
+  .watch__desc {
+    align-self: start;
+  }
+}
+
+.watch__frame {
+  grid-area: frame;
+  position: relative;
+  margin-top: 2rem;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--plum);
+  box-shadow: 0 1.5rem 3rem rgb(8 4 24 / 0.45);
+}
+
+/* The poster under the video, which draws over it once it has frames (transparent until then) */
+.watch__poster,
+.watch__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Without scripts the browser's controls stay, and Chrome's paint a gray box until there are frames: the poster
+   shows through instead (a rule of its own: browsers without this selector drop only it) */
+.watch__video::-webkit-media-controls {
+  background-color: transparent;
+}
+
+.watch__toggle {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  /* fits "Pause the trailer" too, so the button keeps its size when its words change */
+  min-width: 10em;
+  background: rgb(25 18 40 / 0.8);
+}
+
+.watch__desc {
+  grid-area: desc;
+  max-width: var(--measure);
+  margin-top: 1rem;
+  font-size: var(--step-0);
+  color: var(--text-soft);
+}
+
+@media (min-width: 60rem) {
+  .watch__frame {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Footer: Pish peeks over the edge ---------- */
+
+.pish__img {
+  position: absolute;
+  top: 0;
+  left: max(var(--gutter), (100% - var(--wide)) / 2);
+  width: clamp(7rem, 5rem + 5vw, 10rem);
+  translate: 0 -80%;
+}
+
+.pish__line {
+  position: relative;
+  justify-self: start;
+  max-width: 24rem;
+  padding: 0.85rem 1.15rem 0.95rem;
+  border-radius: 1.1rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--plum);
+  background: var(--parchment);
+}
+
+/* the bubble's tail, pointing up at Pish */
+.pish__line::before {
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  top: -0.7rem;
+  width: 1.4rem;
+  height: 0.8rem;
+  background: var(--parchment);
+  clip-path: polygon(0 100%, 30% 0, 100% 100%);
+}
+
+.site-footer__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.gift {
+  max-width: 36rem;
+  color: var(--text-soft);
+}
+
+.gift-code {
+  padding: 0.1em 0.45em 0.15em;
+  border: 1px dashed rgb(240 200 100 / 0.6);
+  border-radius: 0.4em;
+  color: var(--lamp);
+}
+
+.copy-code {
+  /* fits "Copied" inside the "Copy code" size, so the button stays still when its words change */
+  min-width: 7.2em;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+@media (min-width: 60rem) {
+  /* the bubble sits right of Pish, just under the edge he peeks over, as if he says it */
+  .pish {
+    padding-left: calc(clamp(7rem, 5rem + 5vw, 10rem) + 1.5rem);
+    margin-top: -4rem;
+  }
+
+  .pish__line::before {
+    left: -0.7rem;
+    top: 1rem;
+    width: 0.8rem;
+    height: 1.4rem;
+    clip-path: polygon(100% 0, 0 30%, 100% 100%);
+  }
+}

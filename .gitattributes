@@ -1,0 +1,2 @@
+# The CSP hashes the inline boot script's exact bytes: keep LF on every checkout, whatever core.autocrlf says
+* text=auto eol=lf

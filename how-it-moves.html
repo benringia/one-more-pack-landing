@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-motion="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vS8Ku7qg7m+fp/Yciqxd69z5EHATJFf+PnfdHlVlask='; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>How this page moves: the One More Pack page, animation by animation</title>
+  <meta name="description" content="Every animation on the One More Pack page, with its exact timings and eases: the pack opening, the scrolled story, the card set and the page change.">
+  <link rel="canonical" href="https://benringia.github.io/one-more-pack-landing/how-it-moves.html">
+  <meta name="theme-color" content="#1a1340">
+  <script>
+    {
+      // Before the first paint: CSS learns that scripts run, and the visitor's saved Motion choice applies at once.
+      // Opened as a file, the browser won't load the page's modules: it stays as it is without scripts and says why.
+      const root = document.documentElement;
+      if (location.protocol === 'file:') root.dataset.file = '';
+      else root.classList.replace('no-js', 'js');
+      try {
+        const choice = localStorage.getItem('omp-motion');
+        if (choice === 'reduce' || choice === 'full') root.dataset.motion = choice;
+      } catch {
+        // Storage can be blocked (private modes): the page then follows the system's motion setting
+      }
+      // The page change between the two pages (transitions.css), heard here because pagereveal comes before the
+      // first paint. The pack flies across only while it can be seen, on the page it leaves and the one it reaches.
+      const namePack = () => {
+        const pack = document.querySelector('.pack');
+        if (!pack) return;
+        const { top, bottom } = pack.getBoundingClientRect();
+        const { visibility, opacity } = getComputedStyle(pack);
+        const seen = bottom > 0 && top < innerHeight && visibility === 'visible' && Number(opacity) > 0;
+        pack.style.viewTransitionName = seen ? '' : 'none';
+      };
+      addEventListener('pageswap', (event) => {
+        if (event.viewTransition) namePack();
+      });
+      addEventListener('pagereveal', (event) => {
+        if (!event.viewTransition) return;
+        namePack();
+        // How this page moves lies to the right of the home page
+        event.viewTransition.types.add(/\/how-it-moves(\.html)?$/.test(location.pathname) ? 'forward' : 'back');
+      });
+    }
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka.woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/case.css">
+  <link rel="stylesheet" href="css/transitions.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/gsap/Flip.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script type="module" src="js/case.js"></script>
+  <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="js/eases.js">
+  <link rel="modulepreload" href="js/motion-choice.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/set-filter.js">
+  <link rel="icon" type="image/png" href="img/icon-64.png">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ben Clauser's projects">
+  <meta property="og:title" content="How this page moves: the One More Pack page, animation by animation">
+  <meta property="og:description" content="Every animation on the One More Pack page, with its exact timings and eases: the pack opening, the scrolled story, the card set and the page change.">
+  <meta property="og:url" content="https://benringia.github.io/one-more-pack-landing/how-it-moves.html">
+  <meta property="og:image" content="https://benringia.github.io/one-more-pack-landing/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A First Spark booster pack on the counter of a card shop at night, beside the words One more pack.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "How this page moves",
+      "description": "Every animation on the One More Pack page, with its exact timings and eases: the pack opening, the scrolled story, the card set and the page change.",
+      "url": "https://benringia.github.io/one-more-pack-landing/how-it-moves.html",
+      "image": "https://benringia.github.io/one-more-pack-landing/img/og.jpg",
+      "datePublished": "2026-12-04",
+      "author": { "@type": "Person", "name": "Ben Clauser" },
+      "about": { "@type": "VideoGame", "name": "One More Pack", "url": "https://www.roblox.com/games/75599593337434" }
+    }
+  </script>
+</head>
+<body>
+  <p class="file-note">Opened as a file, this page can't run its scripts, so nothing moves. To see it move, run <code>python -m http.server 8080</code> in this folder and open <code>http://localhost:8080/</code>.</p>
+  <header class="site-header">
+    <a class="wordmark" href="./">One More Pack</a>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="./">The game page</a>
+      <button class="motion-switch" type="button" aria-pressed="false" hidden>
+        <span class="motion-switch__track" aria-hidden="true"></span>
+        Reduce motion
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="case-intro" aria-labelledby="case-title">
+      <h1 id="case-title">How this page moves</h1>
+
+      <!-- The home page's pack, flying here when you come from it (transitions.css) -->
+      <div class="pack" aria-hidden="true">
+        <div class="pack__body">
+          <picture>
+            <source type="image/avif" srcset="img/pack-art-300.avif 300w, img/pack-art-600.avif 600w" sizes="(min-width: 60rem) 16rem, 11rem">
+            <img src="img/pack-art-300.webp" srcset="img/pack-art-300.webp 300w, img/pack-art-600.webp 600w" sizes="(min-width: 60rem) 16rem, 11rem" alt="" width="300" height="447">
+          </picture>
+          <span class="pack__title">First<br>Spark</span>
+          <span class="pack__ribbon">Booster pack</span>
+          <span class="pack__count">5 cards</span>
+          <span class="pack__sheen"></span>
+          <span class="pack__glow"></span>
+        </div>
+        <span class="pack__crimp pack__crimp--bottom"></span>
+        <div class="pack__top">
+          <span class="pack__crimp"></span>
+          <span class="pack__tab"></span>
+        </div>
+      </div>
+
+      <div class="case-intro__copy">
+        <p>Every animation on the One More Pack page, with its timing, its ease and the reason it's there. Almost everything on the page moves because you did something: tore the pack open, scrolled the story, picked a filter.</p>
+        <p>The pack opening is at its biggest when its last card is a Legendary, 1 pack in 100. See one without the wait:</p>
+        <a class="button" href="./?pull=legendary#top">See a Legendary pull</a>
+      </div>
+    </section>
+
+    <section class="topic" id="opening" aria-labelledby="opening-title">
+      <h2 id="opening-title">The pack opening</h2>
+      <div class="topic__body">
+        <p>The hero's pack is the page's one big moment. Drag the strip across, tap it or press it with the keyboard, and one GSAP timeline plays the rest: five cards rise out of the pack, fan out into a row and turn over, the one that matters last. The rarer that card, the brighter its light and the darker the shop around it.</p>
+
+        <figure class="timeline" data-total="5.2" aria-labelledby="timeline-caption">
+          <div class="timeline__chart">
+            <div class="timeline__axis" aria-hidden="true"><span>0&nbsp;s</span><span>1&nbsp;s</span><span>2&nbsp;s</span><span>3&nbsp;s</span><span>4&nbsp;s</span><span>5&nbsp;s</span></div>
+            <ol class="timeline__steps" role="list">
+              <li class="tween" data-start="0" data-end="0.5" data-ease="out">
+                <span class="tween__name">The strip tears off and flies away</span>
+                <span class="tween__when">0 to 0.5&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0" y="1" width="0.5" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="0.1" data-end="0.45" data-ease="out">
+                <span class="tween__name">Light glows in the pack's mouth</span>
+                <span class="tween__when">0.1 to 0.45&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0.1" y="1" width="0.35" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="0.2" data-end="0.81" data-ease="out">
+                <span class="tween__name">Five cards rise out of the pack, 40&nbsp;ms apart</span>
+                <span class="tween__when">0.2 to 0.81&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0.2" y="0.6" width="0.45" height="0.26"/><rect x="0.24" y="0.96" width="0.45" height="0.26"/><rect x="0.28" y="1.32" width="0.45" height="0.26"/><rect x="0.32" y="1.68" width="0.45" height="0.26"/><rect x="0.36" y="2.04" width="0.45" height="0.26"/></svg>
+              </li>
+              <li class="tween" data-start="0.6" data-end="1" data-ease="out">
+                <span class="tween__name">The pack drops away</span>
+                <span class="tween__when">0.6 to 1&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0.6" y="1" width="0.4" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="0.7" data-end="1.52" data-ease="move">
+                <span class="tween__name">The cards fan out into a row, 80&nbsp;ms apart</span>
+                <span class="tween__when">0.7 to 1.52&nbsp;s, <span class="tween__ease">move</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0.7" y="0.6" width="0.5" height="0.26"/><rect x="0.78" y="0.96" width="0.5" height="0.26"/><rect x="0.86" y="1.32" width="0.5" height="0.26"/><rect x="0.94" y="1.68" width="0.5" height="0.26"/><rect x="1.02" y="2.04" width="0.5" height="0.26"/></svg>
+              </li>
+              <li class="tween" data-start="1.3" data-end="2.01" data-ease="move">
+                <span class="tween__name">Four cards turn face up, 120&nbsp;ms apart</span>
+                <span class="tween__when">1.3 to 2.01&nbsp;s, <span class="tween__ease">move</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="1.3" y="0.6" width="0.35" height="0.33"/><rect x="1.42" y="1.05" width="0.35" height="0.33"/><rect x="1.54" y="1.5" width="0.35" height="0.33"/><rect x="1.66" y="1.95" width="0.35" height="0.33"/></svg>
+              </li>
+              <li class="tween" data-start="1.6" data-end="2.5" data-ease="out">
+                <span class="tween__name">The last card lifts 10&nbsp;px</span>
+                <span class="tween__when">1.6 to 2.5&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="1.6" y="1" width="0.9" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="1.6" data-end="2.5" data-ease="sine.in">
+                <span class="tween__name">Its edges light up, gold for a Legendary</span>
+                <span class="tween__when">1.6 to 2.5&nbsp;s, <span class="tween__ease">sine in</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="1.6" y="1" width="0.9" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="1.6" data-end="2.5" data-ease="sine.inOut">
+                <span class="tween__name">The shop dims</span>
+                <span class="tween__when">1.6 to 2.5&nbsp;s, <span class="tween__ease">sine in-out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="1.6" y="1" width="0.9" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="2.5" data-end="3.2" data-ease="ramp">
+                <span class="tween__name">It turns over: a slow start, a snap through the edge, a small settle</span>
+                <span class="tween__when">2.5 to 3.2&nbsp;s, <span class="tween__ease">ramp</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="2.5" y="1" width="0.7" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="2.86" data-end="3.36" data-ease="out">
+                <span class="tween__name">Its light washes over the shop</span>
+                <span class="tween__when">2.86 to 3.36&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="2.86" y="1" width="0.5" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="3.2" data-end="3.75" data-ease="out">
+                <span class="tween__name">The result line and Open one more come in</span>
+                <span class="tween__when">3.2 to 3.75&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="3.2" y="1" width="0.55" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="3.2" data-end="5.2" data-ease="none">
+                <span class="tween__name">A band of light crosses a Legendary or foil card, the first time</span>
+                <span class="tween__when">3.2 to 5.2&nbsp;s, <span class="tween__ease">linear</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="3.2" y="1" width="2" height="1"/></svg>
+              </li>
+              <li class="tween" data-start="3.36" data-end="4.86" data-ease="sine.inOut">
+                <span class="tween__name">The light settles to a soft tint</span>
+                <span class="tween__when">3.36 to 4.86&nbsp;s, <span class="tween__ease">sine in-out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="3.36" y="1" width="1.5" height="1"/></svg>
+              </li>
+            </ol>
+          </div>
+          <figcaption id="timeline-caption">The opening with a Legendary as the last card, second by second. Each bar is one tween, with its start, its end and its ease; a bar of thin lines is a stagger, one line per card. Without a Legendary or foil card it ends at 4.86&nbsp;s.</figcaption>
+          <button class="timeline__play pill" type="button" hidden>Play the timeline</button>
+        </figure>
+
+        <p>Before any of that, the strip follows your finger or mouse, lifting up to 14&nbsp;degrees and catching up in 0.2&nbsp;s. Past 55% of the pack's width, or with a flick faster than 0.6&nbsp;px a millisecond, it tears; anything less springs back in 0.4&nbsp;s. Until you reach for it, the strip lifts a little three times, 3.5&nbsp;s apart, then waits.</p>
+        <p>Once the cards are down, each one tilts toward your mouse. Open one more fades the row out in 0.2&nbsp;s and brings the next pack up from 40&nbsp;px below in 0.5&nbsp;s.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="eases" aria-labelledby="eases-title">
+      <h2 id="eases-title">Four curves</h2>
+      <div class="topic__body">
+        <p>Everything eases on one of four curves. GSAP registers them with CustomEase, and the CSS keeps the first three as custom properties, so a hover and a tween slow down the same way.</p>
+
+        <figure class="eases" aria-labelledby="eases-caption">
+          <ul class="eases__list" role="list">
+            <li class="ease-plot">
+              <svg class="ease-plot__graph" viewBox="-0.06 -0.14 1.12 1.2" aria-hidden="true" focusable="false">
+                <g transform="matrix(1 0 0 -1 0 1)">
+                  <rect class="ease-plot__box" x="0" y="0" width="1" height="1"/>
+                  <path class="ease-plot__linear" d="M0,0 L1,1"/>
+                  <path class="ease-plot__curve" data-ease="out" d="M0,0 C0.23,1 0.32,1 1,1"/>
+                </g>
+              </svg>
+              <h3 class="ease-plot__name">out</h3>
+              <p>For things arriving: quick to start, then a long, soft stop.</p>
+              <p><code>cubic-bezier(0.23, 1, 0.32, 1)</code></p>
+            </li>
+            <li class="ease-plot">
+              <svg class="ease-plot__graph" viewBox="-0.06 -0.14 1.12 1.2" aria-hidden="true" focusable="false">
+                <g transform="matrix(1 0 0 -1 0 1)">
+                  <rect class="ease-plot__box" x="0" y="0" width="1" height="1"/>
+                  <path class="ease-plot__linear" d="M0,0 L1,1"/>
+                  <path class="ease-plot__curve" data-ease="move" d="M0,0 C0.77,0 0.175,1 1,1"/>
+                </g>
+              </svg>
+              <h3 class="ease-plot__name">move</h3>
+              <p>For things crossing the screen: slow to start, quick through the middle, slow to stop.</p>
+              <p><code>cubic-bezier(0.77, 0, 0.175, 1)</code></p>
+            </li>
+            <li class="ease-plot">
+              <svg class="ease-plot__graph" viewBox="-0.06 -0.14 1.12 1.2" aria-hidden="true" focusable="false">
+                <g transform="matrix(1 0 0 -1 0 1)">
+                  <rect class="ease-plot__box" x="0" y="0" width="1" height="1"/>
+                  <path class="ease-plot__linear" d="M0,0 L1,1"/>
+                  <path class="ease-plot__curve" data-ease="pop" d="M0,0 C0.34,1.45 0.64,1 1,1"/>
+                </g>
+              </svg>
+              <h3 class="ease-plot__name">pop</h3>
+              <p>For numbers: it runs about 7% past the end, then settles back.</p>
+              <p><code>cubic-bezier(0.34, 1.45, 0.64, 1)</code></p>
+            </li>
+            <li class="ease-plot">
+              <svg class="ease-plot__graph" viewBox="-0.06 -0.14 1.12 1.2" aria-hidden="true" focusable="false">
+                <g transform="matrix(1 0 0 -1 0 1)">
+                  <rect class="ease-plot__box" x="0" y="0" width="1" height="1"/>
+                  <path class="ease-plot__linear" d="M0,0 L1,1"/>
+                  <path class="ease-plot__curve" data-ease="ramp" d="M0,0 C0.3,0.02 0.42,0.06 0.48,0.14 0.56,0.3 0.6,1.02 0.72,1.04 0.82,1.05 0.9,1 1,1"/>
+                </g>
+              </svg>
+              <h3 class="ease-plot__name">ramp</h3>
+              <p>For the last card's turn: a slow start, a snap through the edge, a small settle. Two curves joined, drawn as a CustomEase path.</p>
+            </li>
+          </ul>
+          <figcaption id="eases-caption">The four eases. Time runs left to right and progress bottom to top; the faint diagonal is no easing at all.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="topic" id="text" aria-labelledby="text-title">
+      <h2 id="text-title">Text</h2>
+      <div class="topic__body">
+        <p>Text moves in four ways. Each is one function, and each puts the text back exactly as it found it once it's done, so copying it or reading it with a screen reader never meets a word cut into pieces.</p>
+
+        <ul class="specimens" role="list">
+          <li class="specimen">
+            <div class="specimen__about">
+              <h3>Lines come in</h3>
+              <p>Each line rises 12&nbsp;px out of a 3&nbsp;px blur, 40&nbsp;ms after the line above, over 0.5&nbsp;s. The result line under your cards comes in this way.</p>
+            </div>
+            <div class="specimen__stage">
+              <p class="specimen__sample specimen__sample--result" data-effect="lines">You pulled Solarion, a Legendary. It's the 1-in-100 card.</p>
+              <button class="specimen__play pill" type="button" hidden>Play<span class="visually-hidden"> lines coming in</span></button>
+            </div>
+          </li>
+          <li class="specimen">
+            <div class="specimen__about">
+              <h3>A label changes</h3>
+              <p>The old words rise 4&nbsp;px into a 2&nbsp;px blur as the new ones come up from 4&nbsp;px below, 150&nbsp;ms each. The count over the set, the hint over the pack and the trailer's button change this way.</p>
+            </div>
+            <div class="specimen__stage">
+              <p class="specimen__sample specimen__sample--label" data-effect="label" aria-live="polite">All 37 cards.</p>
+              <button class="specimen__play pill" type="button" hidden>Play<span class="visually-hidden"> a label changing</span></button>
+            </div>
+          </li>
+          <li class="specimen">
+            <div class="specimen__about">
+              <h3>Numbers pop in</h3>
+              <p>Each character rises 8&nbsp;px out of a 2&nbsp;px blur, 70&nbsp;ms after the one before, running a little past its place before it settles. The story's price pops in this way as you scroll.</p>
+            </div>
+            <div class="specimen__stage">
+              <p class="specimen__sample specimen__sample--price" data-effect="number">$90.00</p>
+              <button class="specimen__play pill" type="button" hidden>Play<span class="visually-hidden"> a number popping in</span></button>
+            </div>
+          </li>
+          <li class="specimen">
+            <div class="specimen__about">
+              <h3>Words stream in</h3>
+              <p>Words appear one after another, 60&nbsp;ms apart, each fading in over 350&nbsp;ms out of a 1&nbsp;px blur. Pish talks this way in the footer.</p>
+            </div>
+            <div class="specimen__stage">
+              <p class="specimen__sample specimen__sample--speech" data-effect="words">Your first pack is on me. Come and find me in the shop!</p>
+              <button class="specimen__play pill" type="button" hidden>Play<span class="visually-hidden"> words streaming in</span></button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="story" aria-labelledby="story-title">
+      <h2 id="story-title">The story, scrolled</h2>
+      <div class="topic__body">
+        <p>Below the hero, your card goes through the game in three beats: you sell it, summon it and take it to the bosses. The section holds still for three screens of scrolling (2.2 on screens narrower than 720&nbsp;px) while your scroll plays its timeline. The timeline trails your scroll by 0.8&nbsp;s, so a flick glides instead of jumping, and when you stop between beats it settles on the next one in the direction you were going, in 0.3 to 0.8&nbsp;s.</p>
+        <ul class="facts">
+          <li>Sell: the card glides down into the lit glass case in 0.75&nbsp;s, its price pops in, and the shop's cash rolls up like an odometer, each column in 0.6&nbsp;s, the rightmost first and the next 60&nbsp;ms later.</li>
+          <li>Summon: a copy of the card lifts out of the case, and the summon scene opens behind it from the card's own shape, a clip-path growing to the whole picture in 1&nbsp;s.</li>
+          <li>Bosses: the summon scene is pushed 22% to the left into a 10&nbsp;px blur as the boss scene comes in from the right, 0.6&nbsp;s each, 0.2&nbsp;s apart.</li>
+          <li>Between beats, the old words rise 12&nbsp;px into a 3&nbsp;px blur and the new ones come up from 12&nbsp;px below, a line every 50&nbsp;ms.</li>
+          <li>Pish trots along the line under the story. His twelve frames follow the distance he covers, so his feet never slide and he only walks while you scroll; scroll back up and he turns round.</li>
+        </ul>
+        <p>It holds still only on screens tall enough for it. On shorter screens, and with reduced motion, the beats stay stacked beside their pictures.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="set" aria-labelledby="set-title">
+      <h2 id="set-title">The set</h2>
+      <div class="topic__body">
+        <p>The 37 cards can be shown by element. GSAP Flip notes where every card is, the filter changes the grid, and each card moves from its old place to its new one: cards that stay glide over in 0.5&nbsp;s, 20&nbsp;ms apart; cards that leave fade and shrink a little where they were, in 0.3&nbsp;s; cards that join fade in at their new places 0.2&nbsp;s later.</p>
+        <p>The grid keeps the taller of its two heights until the cards land, so nothing below it jumps, and the count above it changes in place. With a mouse, each card turns toward the pointer, up to 8&nbsp;degrees, catching up in 0.5&nbsp;s and settling flat over 1&nbsp;s when the pointer leaves.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="trailer" aria-labelledby="trailer-title">
+      <h2 id="trailer-title">The trailer and the footer</h2>
+      <div class="topic__body">
+        <p>The trailer downloads nothing until it's 300&nbsp;px from the screen. It plays, muted, while at least half of it is on screen and pauses when it leaves; if you pause it, it stays paused until you press play.</p>
+        <p>In the footer, Pish's speech bubble pops up from its corner in 0.5&nbsp;s and his words stream in, once, when most of the bubble is on screen. Copy code says Copied for 2&nbsp;s.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="page-change" aria-labelledby="page-change-title">
+      <h2 id="page-change-title">The page change</h2>
+      <div class="topic__body">
+        <p>Between this page and the home page, the pages slide past each other: 22% of the screen, crossfading through a blur of up to 10&nbsp;px, in 0.5&nbsp;s, the push the story uses for the bosses. Coming here they slide left, going home they slide right. When you can see the pack on both pages, it flies from its place on one to its place on the other; when only one of them shows it, it slides with that page.</p>
+        <p>It's a cross-document view transition: a few lines of CSS on both pages, and a small script that runs before the first paint to tell it which way to slide. In browsers without view transitions the pages simply change.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">The rules</h2>
+      <div class="topic__body">
+        <ul class="facts">
+          <li>Only transform and opacity animate, so the browser never has to lay the page out again mid-move. Blur stays on small things for short moments, and the story's summon is the one clip-path.</li>
+          <li>One foil shimmer and one rolling counter on the whole page: effects stay special by being rare.</li>
+          <li>No more than three flashes a second.</li>
+          <li>Times sit on a half-second beat: 0.5&nbsp;s for most moves, 0.15&nbsp;s for a label, 1&nbsp;s for the big reveals.</li>
+          <li>CSS holds every end state, and scripts animate from a start state back to it, so if a script never runs everything is simply there.</li>
+          <li>The hero's headline, words and picture are there from the first frame.</li>
+          <li>Every control is a real button or link, at least 48&nbsp;px tall, with a visible focus ring.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="phones" aria-labelledby="phones-title">
+      <h2 id="phones-title">On phones</h2>
+      <div class="topic__body">
+        <ul class="facts">
+          <li>Dragging the strip opens the pack without scrolling the page, and a swipe anywhere else still scrolls: only the strip turns the browser's touch scrolling off.</li>
+          <li>The pack sits under the headline. The cards need more room than the pack, so the stage grows the moment you tear it, never later, and nothing moves while you read.</li>
+          <li>The story holds still for 2.2 screens instead of 3, and its pictures are cut to 4:3 so they fill the screen.</li>
+          <li>Cards don't tilt: a finger has no hover.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="less-motion" aria-labelledby="less-motion-title">
+      <h2 id="less-motion-title">Less motion</h2>
+      <div class="topic__body">
+        <p>If your system asks for less motion, or you turn on Reduce motion at the top of the page (it remembers), nothing slides, flips or turns: things fade in over 0.3&nbsp;s instead. The pack still opens, its cards fading in face up. The story stays stacked beside its pictures, the trailer waits for you to press play, cards don't tilt and the page change is off.</p>
+        <p>The switch works the other way too: when your system asks for less motion, it turns the motion back on for this site.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="speed" aria-labelledby="speed-title">
+      <h2 id="speed-title">Speed</h2>
+      <div class="topic__body">
+        <p>The pictures come as AVIF, with WebP for older browsers, sized for each screen. The card paintings and the story's pictures load when they're needed, and the trailer waits until it's close. GSAP and the page's own scripts come from the site itself and run after the page has drawn.</p>
+        <p>Measured in Chrome 158 with nothing cached, on a local copy of the site served the way GitHub Pages serves it (HTTP/2, compressed). On a slow phone: a 390&nbsp;x&nbsp;844 screen, the processor slowed 4 times and a 1.44&nbsp;Mbit/s line that takes 562.5&nbsp;ms for each request.</p>
+        <ul class="facts">
+          <li>Home page: its largest paint, the pack, lands 2.60&nbsp;s in (the middle of 5 runs), after a first paint at 2.28&nbsp;s, and nothing shifts as it loads. 241&nbsp;KB to load, in 32 requests, 89&nbsp;KB of it scripts.</li>
+          <li>This page: its largest paint at 1.92&nbsp;s, nothing shifting. 203&nbsp;KB, 70&nbsp;KB of it scripts.</li>
+          <li>Tapping the pack: the next frame comes 128&nbsp;ms after the tap (the middle of 3 runs), and no task runs longer than 96&nbsp;ms while the cards come out.</li>
+        </ul>
+        <p>On a computer (1440&nbsp;x&nbsp;900, full speed, 10&nbsp;Mbit/s and 40&nbsp;ms a request) the largest paint lands at 0.38&nbsp;s on the home page, its headline, and at 0.28&nbsp;s here, with layout shifts of 0.0015 and 0.0013.</p>
+        <p>Google calls a largest paint within 2.5&nbsp;s good. On the slow phone the home page misses that by a tenth of a second: the pack art shares the line with the scripts, the fonts and the shop picture behind it. Sending the pack's script ahead of the rest would close the gap.</p>
+        <p>What measuring changed:</p>
+        <ul class="facts">
+          <li>The display font is cut to the letters and widths the pages use: 66&nbsp;KB down to 29.</li>
+          <li>The ten pictures in the pack's card row wait until it tears.</li>
+          <li>The home page starts in three steps, each after a paint, so the pack shows between them instead of waiting for all three.</li>
+          <li>The trailer's still is a lazy picture under the video, not a poster that loads with the page.</li>
+          <li>Phones get the 640&nbsp;px shop picture: blurred and dimmed behind the pack, it looks the same as the 1024.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="topic" id="search" aria-labelledby="search-title">
+      <h2 id="search-title">Search engines, and no script</h2>
+      <div class="topic__body">
+        <p>Everything is in the HTML before any script runs: the headline, the 37 cards with their names and pictures, the story's words and the trailer. Each page has its own title, description, share picture and structured data; the home page describes the game as a free Roblox game, with its trailer.</p>
+        <p>Both pages are in the portfolio's sitemap. A project site on GitHub Pages can't serve robots.txt, which has to sit at the root of the domain, so the sitemap goes to Google through Search Console instead.</p>
+        <p>Without JavaScript every section still reads, the pack shows sealed with no button that does nothing, and the trailer plays with the browser's own controls.</p>
+      </div>
+    </section>
+
+    <section class="topic" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Tools</h2>
+      <div class="topic__body">
+        <p>GSAP 3.15: ScrollTrigger for the story's pin and scrub, SplitText for lines, words and characters, Flip for the set and CustomEase for the four curves. The rest is plain HTML, CSS and JavaScript modules, with no framework and no build step. A Content Security Policy lets the pages run only their own files and one small inline script.</p>
+        <p>The parts that are pure logic (the pack's odds, the prices, the counter's plan, the tilt, the Motion switch, the page change's direction) have unit tests in Node, and every section was checked in a real browser with Playwright: desktop and phone sizes, with motion and without.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <nav class="site-footer__links" aria-label="More">
+        <a href="./">The game page</a>
+        <a href="https://www.roblox.com/games/75599593337434">Play One More Pack on Roblox</a>
+        <a href="https://benringia.github.io/projects/">More projects by Ben Clauser</a>
+      </nav>
+      <p class="site-footer__credit">One More Pack is a Roblox game by Ben Clauser.</p>
+    </div>
+  </footer>
+</body>
+</html>

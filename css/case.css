@@ -1,0 +1,515 @@
+/* How this page moves: the case study's own layout. Tokens, type, buttons, the header, the footer and the pack come
+   from base.css. Every rule here is an end state: case.js only adds the timeline's playhead and shows the Play
+   buttons. One frame, 64rem wide, holds everything; text keeps to its measure inside it, figures use all of it. */
+
+:root {
+  --frame: 64rem;
+}
+
+/* The header lines up with the frame */
+.site-header {
+  padding-inline: max(var(--gutter), (100% - var(--frame)) / 2);
+}
+
+.case-intro,
+.topic {
+  width: min(100% - 2 * var(--gutter), var(--frame));
+  margin-inline: auto;
+}
+
+/* ---------- Intro: the title, what the page is, and the pack (it flies here from the home page) ---------- */
+
+.case-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title pack"
+    "copy copy";
+  align-items: center;
+  gap: 1.75rem var(--gutter);
+  padding-top: clamp(6rem, 4.5rem + 5vw, 9rem);
+}
+
+.case-intro h1 {
+  grid-area: title;
+  /* the last line's descenders hang below a 0.9 line: room for them before the words under it */
+  padding-bottom: 0.15em;
+  font-size: clamp(2.75rem, 1.4rem + 5.6vw, 6.5rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.case-intro .pack {
+  grid-area: pack;
+  width: clamp(5.5rem, 3.5rem + 8vw, 11.5rem);
+  margin-right: clamp(0.25rem, -1rem + 4vw, 3rem);
+  transform: rotate(6deg);
+}
+
+.case-intro__copy {
+  grid-area: copy;
+  max-width: 38rem;
+}
+
+.case-intro__copy p {
+  color: var(--text-soft);
+}
+
+.case-intro__copy p:first-child {
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.case-intro__copy p + p {
+  margin-top: 1rem;
+}
+
+.case-intro__copy .button {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .case-intro {
+    grid-template-areas:
+      "title pack"
+      "copy pack";
+    /* the shop's lamp, over the pack */
+    background: radial-gradient(15rem 15rem at calc(100% - 8rem) 58%, rgb(240 200 100 / 0.13), transparent 70%);
+  }
+
+  .case-intro h1 {
+    align-self: end;
+  }
+
+  .case-intro__copy {
+    align-self: start;
+  }
+}
+
+/* ---------- Topics: a heading, words at reading width, figures at full width ---------- */
+
+.topic {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(4rem, 2.5rem + 6vw, 7.5rem);
+}
+
+.topic h2 {
+  font-size: var(--step-2);
+}
+
+.topic__body {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+
+.topic__body > :is(p, .facts) {
+  max-width: var(--measure);
+  color: var(--text-soft);
+}
+
+.facts {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.facts li::marker {
+  color: var(--lamp);
+}
+
+/* ---------- The pack opening's timeline: one row a tween, its bar drawn to scale ---------- */
+
+.timeline {
+  /* the opening's length in seconds (the figure's data-total): it spaces the grid lines and the axis */
+  --total: 5.2;
+  --grid: rgb(255 244 222 / 0.1);
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+  margin-block: 0.75rem;
+  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  overflow: clip;
+  border-radius: var(--radius);
+  background: var(--night-deep);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.timeline__chart {
+  position: relative;
+}
+
+/* a line every half second */
+.timeline__axis,
+.tween__bar {
+  background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / calc(100% / var(--total) / 2) 100% repeat-x;
+}
+
+.timeline__axis {
+  display: flex;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.timeline__axis span {
+  flex: none;
+  width: calc(100% / var(--total));
+  padding: 0 0 0.6rem 0.4rem;
+}
+
+/* 5 s is the last mark, 0.2 s before the end: it only needs its own width */
+.timeline__axis span:last-child {
+  width: auto;
+}
+
+/* a phone stacks each step: its name, its times, its bar */
+.tween {
+  display: grid;
+  row-gap: 0.1rem;
+  padding-top: 0.75rem;
+}
+
+.tween__name {
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.tween__when {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.tween__ease {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--lamp);
+}
+
+.tween__bar {
+  display: block;
+  /* an svg grid item otherwise takes its width from its viewBox's shape */
+  width: 100%;
+  height: 1.75rem;
+  overflow: visible;
+}
+
+.tween__bar rect {
+  fill: var(--lamp);
+}
+
+/* where each line will reach while the timeline plays (case.js) */
+.tween__bar .tween__ghost {
+  fill: rgb(240 200 100 / 0.16);
+}
+
+/* the playhead's track: the bars' column, top to bottom (case.js) */
+.timeline__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.timeline__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--lamp);
+  box-shadow: 0 0 0.75rem rgb(240 200 100 / 0.7);
+  opacity: 0;
+}
+
+.timeline figcaption {
+  max-width: 40rem;
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+.timeline__play {
+  justify-self: start;
+}
+
+/* Wider: the names beside their bars */
+@media (min-width: 48rem) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .timeline__chart {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: [label-start] minmax(0, 14rem) [label-end bars-start] minmax(0, 1fr) [bars-end];
+    column-gap: 1.25rem;
+  }
+
+  .timeline__axis {
+    grid-column: bars;
+  }
+
+  .timeline__steps,
+  .tween {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .tween {
+    /* a subgrid's own gap would shift its bar off the axis: use the chart's */
+    column-gap: normal;
+    padding-top: 0;
+  }
+
+  .tween__name,
+  .tween__when {
+    grid-column: label;
+  }
+
+  .tween__name {
+    align-self: end;
+  }
+
+  .tween__when {
+    align-self: start;
+  }
+
+  .tween__bar {
+    grid-column: bars;
+    grid-row: 1 / span 2;
+    height: 3.25rem;
+  }
+
+  .timeline__overlay {
+    grid-column: bars;
+    grid-row: 1 / span 2;
+  }
+
+  .timeline__play {
+    align-self: start;
+  }
+}
+
+/* Wider still: name, time and bar on one line */
+@media (min-width: 64rem) {
+  .timeline__chart {
+    grid-template-columns:
+      [label-start name-start] minmax(0, 16rem)
+      [name-end when-start] max-content
+      [when-end label-end bars-start] minmax(0, 1fr)
+      [bars-end];
+  }
+
+  .tween {
+    align-items: center;
+  }
+
+  .tween__name {
+    grid-column: name;
+    align-self: center;
+  }
+
+  .tween__when {
+    grid-column: when;
+    align-self: center;
+  }
+
+  .tween__bar {
+    grid-row: 1;
+    height: 2.75rem;
+  }
+}
+
+/* ---------- The four eases ---------- */
+
+.eases {
+  justify-self: stretch;
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 0.75rem;
+}
+
+.eases__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .eases__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ease-plot {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.ease-plot__graph {
+  width: 100%;
+  max-width: 12rem;
+  height: auto;
+  margin-bottom: 0.6rem;
+  overflow: visible;
+}
+
+.ease-plot__box {
+  fill: rgb(255 244 222 / 0.04);
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ease-plot__linear {
+  fill: none;
+  stroke: rgb(255 244 222 / 0.2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ease-plot__curve {
+  fill: none;
+  stroke: var(--lamp);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ease-plot__name {
+  font-size: var(--step-1);
+}
+
+.ease-plot p {
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+
+.ease-plot code {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  color: var(--text-faint);
+}
+
+.eases figcaption {
+  max-width: 40rem;
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+/* ---------- Text specimens: what each effect is, and a stage to play it on ---------- */
+
+.specimens {
+  justify-self: stretch;
+  display: grid;
+  gap: 2rem;
+  margin-block: 0.75rem;
+}
+
+.specimen {
+  display: grid;
+  gap: 1rem 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .specimen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+  }
+}
+
+.specimen h3 {
+  font-size: var(--step-1);
+}
+
+.specimen__about p {
+  max-width: var(--measure);
+  margin-top: 0.4rem;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+
+/* the sample, its Play under it on a phone and beside it when there's room */
+.specimen__stage {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1rem;
+  min-height: 7rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--night-deep);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (min-width: 48rem) {
+  .specimen__stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+}
+
+.specimen__sample {
+  flex: 1 1 13rem;
+}
+
+/* each sample dressed as it is on the home page */
+.specimen__sample--result {
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.specimen__sample--label {
+  color: var(--text-soft);
+}
+
+.specimen__sample--price {
+  flex: none;
+  padding: 0.6em 0.9em 0.65em;
+  border-radius: 0.5em;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--plum);
+  background: var(--lamp);
+  box-shadow: inset 0 -0.18em 0 var(--lamp-edge);
+  rotate: -6deg;
+}
+
+.specimen__sample--speech {
+  max-width: 22rem;
+  padding: 0.85rem 1.15rem 0.95rem;
+  border-radius: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--plum);
+  background: var(--parchment);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  margin-top: var(--section);
+}
+
+.site-footer__inner {
+  width: min(100%, var(--frame));
+}

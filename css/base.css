@@ -1,0 +1,594 @@
+/* One More Pack pages: tokens, fonts, reset, type, buttons, header, footer and the pack (both pages show it).
+   The home page's sections live in home.css, How this page moves in case.css. CSS holds every end state; scripts
+   animate from start states. */
+
+/* Fredoka is cut to what the pages use (66 KB down to 29): widths 100-112%, Basic Latin and a few punctuation marks.
+   fontTools: varLib.instancer wdth=100:112, then pyftsubset --unicodes=U+0020-007E,U+00A0,U+2013-2014,U+2018-2019,
+   U+201C-201D,U+2022,U+2026 --layout-features='*' --name-IDs='*' --name-languages='*' --notdef-outline
+   --flavor=woff2. Re-cut it from Google Fonts' Fredoka if the text needs more (tests/fonts.test.mjs says when). */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-stretch: 100% 112%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Colour: the shop after hours */
+  --night: #1a1340;
+  --night-deep: #130e30;
+  --plum: #191228;
+  --lamp: #f0c864;
+  --lamp-hover: #f6d684;
+  --lamp-edge: #c4923a;
+  --ember: #ff8c32;
+  --parchment: #fff4de;
+  --text: var(--parchment);
+  --text-soft: rgb(255 244 222 / 0.86);
+  --text-faint: rgb(255 244 222 / 0.72);
+  --line: rgb(255 244 222 / 0.24);
+  --glass: rgb(255 244 222 / 0.07);
+  --foil: linear-gradient(135deg, #ff78c8, #ffdc6e 25%, #82ffa0 45%, #6edcff 65%, #be8cff 85%, #ff78c8);
+
+  /* Motion (the same curves the scripts register) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  /* Type */
+  --font-display: "Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --step--1: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --step-0: clamp(1rem, 0.95rem + 0.22vw, 1.1875rem);
+  --step-1: clamp(1.1875rem, 1.06rem + 0.55vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.22rem + 1.2vw, 2.25rem);
+  --step-3: clamp(2.25rem, 1.55rem + 3vw, 4.25rem);
+  --step-4: clamp(3.5rem, 1.4rem + 6vw, 7.75rem);
+
+  /* Space */
+  --gutter: clamp(1.25rem, 0.55rem + 3.2vw, 4rem);
+  --section: clamp(4.5rem, 2rem + 10vw, 10rem);
+  --wide: 84rem;
+  --measure: 34rem;
+  --radius: 0.875rem;
+}
+
+/* Rarity: the game's card frame gradients, and how strongly a pulled card of that rarity lights things up once it
+   settles: its own light (--rarity-glow) and the shop's tint (--rarity-tint). The rarer, the brighter. Only things
+   that mean a rarity use these. */
+[data-rarity="common"] { --frame-a: #ffffff; --frame-b: #bec4d4; --rarity: #ffffff; --rarity-glow: 0.3; --rarity-tint: 0.12; }
+[data-rarity="rare"] { --frame-a: #82beff; --frame-b: #285fe1; --rarity: #82beff; --rarity-glow: 0.45; --rarity-tint: 0.28; }
+[data-rarity="very-rare"] { --frame-a: #82f5eb; --frame-b: #1496a5; --rarity: #82f5eb; --rarity-glow: 0.55; --rarity-tint: 0.38; }
+[data-rarity="epic"] { --frame-a: #d796ff; --frame-b: #7d32d7; --rarity: #d796ff; --rarity-glow: 0.65; --rarity-tint: 0.48; }
+[data-rarity="legendary"] { --frame-a: #fff096; --frame-b: #e69614; --rarity: #fff096; --rarity-glow: 0.75; --rarity-tint: 0.6; }
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--night);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Tabbing scrolls a control only just into view: the margin brings its ring (6 px outside it) in too, with room */
+:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 3px;
+  scroll-margin-block: 1.5rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--step-3);
+  letter-spacing: -0.01em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Only when the page is opened as a file (the boot script sets data-file): the browser won't load its modules there,
+   so nothing can move, and the note says how to serve it */
+.file-note {
+  display: none;
+}
+
+[data-file] .file-note {
+  display: block;
+  padding: 0.75rem 1.25rem;
+  background: var(--lamp);
+  color: var(--plum);
+  text-align: center;
+}
+
+/* The header sits over the top of the page, where the note is: there it comes back into the flow, under the note */
+[data-file] .site-header {
+  position: relative;
+}
+
+/* ---------- Buttons ---------- */
+
+/* The one loud button: play the game */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.6rem 0.95rem;
+  border-radius: 0.875rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--plum);
+  background: var(--lamp);
+  box-shadow: inset 0 -0.25rem 0 var(--lamp-edge);
+  text-decoration: none;
+  transition:
+    background-color 0.2s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+
+.button:hover {
+  background: var(--lamp-hover);
+}
+
+.button:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -0.125rem 0 var(--lamp-edge);
+}
+
+/* Quiet buttons: filters, copy, play and pause, open one more */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+.pill:hover {
+  background: rgb(255 244 222 / 0.14);
+  border-color: rgb(255 244 222 / 0.45);
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--parchment);
+  border-color: var(--parchment);
+  color: var(--plum);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 0.75rem var(--gutter);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: rgb(255 244 222 / 0.4);
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+/* Phones keep the wordmark and the Motion switch up top; the other page's link waits in the footer */
+@media (max-width: 39.99rem) {
+  .site-nav a {
+    display: none !important;
+  }
+}
+
+.motion-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.motion-switch:hover {
+  color: var(--text);
+}
+
+.motion-switch__track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgb(255 244 222 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(255 244 222 / 0.3);
+  transition: background-color 0.25s var(--ease-out);
+}
+
+.motion-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--parchment);
+  transition: translate 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
+}
+
+.motion-switch[aria-pressed="true"] .motion-switch__track {
+  background: var(--lamp);
+}
+
+.motion-switch[aria-pressed="true"] .motion-switch__track::after {
+  translate: 1rem 0;
+  background: var(--plum);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  position: relative;
+  /* room above the edge for Pish to peek over it */
+  margin-top: calc(var(--section) + 3rem);
+  padding: clamp(3rem, 2rem + 4vw, 5rem) var(--gutter) 2.5rem;
+  background: var(--night-deep);
+  border-top: 1px solid var(--line);
+}
+
+.site-footer__inner {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  display: grid;
+  gap: 2rem;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: rgb(255 244 222 / 0.4);
+}
+
+.site-footer__links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.site-footer__credit {
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+/* ---------- The pack: the home page opens it, How this page moves shows it (its own container: sizes are shares
+   of the pack's width; each page sets its width and tilt) ---------- */
+
+.pack {
+  container: pack / inline-size;
+  position: relative;
+  aspect-ratio: 0.66;
+}
+
+/* its shadow on the counter */
+.pack::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -7%;
+  height: 14%;
+  background: radial-gradient(closest-side, rgb(8 4 24 / 0.8), transparent);
+}
+
+.pack__body {
+  position: absolute;
+  inset: 5.5% 0;
+  overflow: hidden;
+  background: #2b1854;
+}
+
+.pack__body img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+/* foil edges catching the light */
+.pack__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 2.8cqi 0 3.3cqi -1.7cqi rgb(255 255 255 / 0.35),
+    inset -2.8cqi 0 3.3cqi -1.7cqi rgb(0 0 0 / 0.45);
+}
+
+.pack__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8cqi;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 15.5cqi;
+  font-weight: 700;
+  line-height: 0.86;
+  text-transform: uppercase;
+  color: #fff;
+  -webkit-text-stroke: 2.3cqi #d8541a;
+  paint-order: stroke fill;
+  text-shadow: 0 1.9cqi 0 #7a2406;
+}
+
+.pack__ribbon {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 35cqi;
+  padding: 1.3cqi 0;
+  border-radius: 2cqi;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 5.4cqi;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3a1a06;
+  background: linear-gradient(#ffe08a, #f6a92b);
+}
+
+.pack__count {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 5.5cqi;
+  padding: 1cqi 0;
+  border: 0.8cqi solid #f6c35a;
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 5.4cqi;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgb(25 18 40 / 0.72);
+}
+
+.pack__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.38) 44%, transparent 58%);
+  mix-blend-mode: soft-light;
+}
+
+/* the warm light in the pack's mouth once the top is off (opening.js fades it in) */
+.pack__glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -12%;
+  height: 30%;
+  background: radial-gradient(closest-side, rgb(255 214 130 / 0.95), transparent);
+  opacity: 0;
+}
+
+.pack__crimp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7%;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 1cqi, rgb(0 0 0 / 0.12) 1cqi 2.3cqi),
+    linear-gradient(#f4f1fb, #b8b0cf 55%, #8f86ab);
+}
+
+.pack__crimp--bottom {
+  bottom: 0;
+}
+
+/* The tear-off strip: the top crimp and the pull tab, hinged at its left edge */
+.pack__top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7%;
+  transform-origin: 0% 100%;
+}
+
+.pack__top .pack__crimp {
+  top: 0;
+  height: 100%;
+}
+
+/* the tear line, running out to the tab */
+.pack__top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -9cqi;
+  bottom: -1.6cqi;
+  border-top: 1cqi dashed rgb(255 255 255 / 0.75);
+}
+
+.pack__tab {
+  position: absolute;
+  right: -12cqi;
+  top: 4cqi;
+  width: 14.4cqi;
+  height: 12.2cqi;
+  border-radius: 0 3.9cqi 3.9cqi 0;
+  background: linear-gradient(#fff, #cfc8e2);
+  box-shadow: 0 1.1cqi 2.2cqi rgb(0 0 0 / 0.3);
+}
+
+/* ---------- Reduced motion: nothing slides, colours still fade (the scripts follow the same switch) ----------
+   Every CSS transition that moves something is listed here. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .button,
+  :root:not([data-motion="full"]) .motion-switch__track::after {
+    transition-property: background-color, box-shadow;
+  }
+}
+
+[data-motion="reduce"] .button,
+[data-motion="reduce"] .motion-switch__track::after {
+  transition-property: background-color, box-shadow;
+}

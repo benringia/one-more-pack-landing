@@ -1,0 +1,53 @@
+// The home page's entry: starts each part once GSAP is here (see `ready` in motion.js), the hero first and each group
+// in a task of its own (in-turn.js): the pack art often comes in just as the scripts start, and the browser can paint
+// it between them.
+import { ready, initMotionSwitch } from './motion.js';
+import { inTurn } from './in-turn.js';
+import { initOpening } from './opening.js';
+import { initStory } from './story.js';
+import { initSet } from './set.js';
+import { initVideo } from './video.js';
+import { initFooter } from './footer.js';
+
+// ScrollTrigger measures where everything sits when it refreshes. The hero grows and shrinks as the pull comes and
+// goes, and the set as it is filtered, moving everything below them, so it measures again once their heights settle
+// (the hero's once its pack opening has settled too: whenSettled).
+function refreshWhenResized(el, whenSettled = (job) => job()) {
+  if (!el || !('ResizeObserver' in window)) return;
+  let height = el.offsetHeight;
+  let timer = 0;
+  const refresh = () => window.ScrollTrigger.refresh();
+  new ResizeObserver(() => {
+    if (el.offsetHeight === height) return;
+    height = el.offsetHeight;
+    clearTimeout(timer);
+    timer = setTimeout(() => whenSettled(refresh), 200);
+  }).observe(el);
+}
+
+if (ready) {
+  let hero = null;
+  inTurn([
+    () => {
+      initMotionSwitch(document.querySelector('.motion-switch'));
+      const opening = document.querySelector('.opening');
+      // ?pull=legendary (or common, rare, very-rare, epic) decides the first pack's hit card: for showing the page off
+      hero = opening ? initOpening(opening, { forcedHit: new URLSearchParams(location.search).get('pull') }) : null;
+    },
+    () => {
+      const story = document.querySelector('.story');
+      // The story's card is the one you pulled last (Solarion until then)
+      if (story) initStory(story, { getHit: () => hero?.currentHit() ?? null, whenSettled: hero?.whenSettled });
+      const set = document.querySelector('.set');
+      if (set) initSet(set);
+      refreshWhenResized(document.querySelector('.hero'), hero?.whenSettled);
+      refreshWhenResized(set);
+    },
+    () => {
+      const watch = document.querySelector('.watch');
+      if (watch) initVideo(watch);
+      const footer = document.querySelector('.site-footer');
+      if (footer) initFooter(footer);
+    },
+  ]);
+}

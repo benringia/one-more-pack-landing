@@ -1,0 +1,9 @@
+{
+  "name": "one-more-pack-landing",
+  "private": true,
+  "type": "module",
+  "description": "The One More Pack landing page. No build step: the browser loads js/ as ES modules.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

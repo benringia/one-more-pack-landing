@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-motion="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vS8Ku7qg7m+fp/Yciqxd69z5EHATJFf+PnfdHlVlask='; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>One More Pack: open packs and run a card shop in Roblox</title>
+  <meta name="description" content="Rip a pack with the game's real odds, then follow your card through One More Pack, the Roblox game where you run a card shop and fight beside your cards.">
+  <link rel="canonical" href="https://benringia.github.io/one-more-pack-landing/">
+  <meta name="theme-color" content="#1a1340">
+  <script>
+    {
+      // Before the first paint: CSS learns that scripts run, and the visitor's saved Motion choice applies at once.
+      // Opened as a file, the browser won't load the page's modules: it stays as it is without scripts and says why.
+      const root = document.documentElement;
+      if (location.protocol === 'file:') root.dataset.file = '';
+      else root.classList.replace('no-js', 'js');
+      try {
+        const choice = localStorage.getItem('omp-motion');
+        if (choice === 'reduce' || choice === 'full') root.dataset.motion = choice;
+      } catch {
+        // Storage can be blocked (private modes): the page then follows the system's motion setting
+      }
+      // The page change between the two pages (transitions.css), heard here because pagereveal comes before the
+      // first paint. The pack flies across only while it can be seen, on the page it leaves and the one it reaches.
+      const namePack = () => {
+        const pack = document.querySelector('.pack');
+        if (!pack) return;
+        const { top, bottom } = pack.getBoundingClientRect();
+        const { visibility, opacity } = getComputedStyle(pack);
+        const seen = bottom > 0 && top < innerHeight && visibility === 'visible' && Number(opacity) > 0;
+        pack.style.viewTransitionName = seen ? '' : 'none';
+      };
+      addEventListener('pageswap', (event) => {
+        if (event.viewTransition) namePack();
+      });
+      addEventListener('pagereveal', (event) => {
+        if (!event.viewTransition) return;
+        namePack();
+        // How this page moves lies to the right of the home page
+        event.viewTransition.types.add(/\/how-it-moves(\.html)?$/.test(location.pathname) ? 'forward' : 'back');
+      });
+    }
+  </script>
+  <link rel="preload" as="image" type="image/avif" imagesrcset="img/shop-night-640.avif 640w, img/shop-night-1024.avif 1024w" imagesizes="(max-width: 40rem) 40vw, 100vw" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka.woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/transitions.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/gsap/Flip.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+  <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="js/eases.js">
+  <link rel="modulepreload" href="js/motion-choice.js">
+  <link rel="modulepreload" href="js/in-turn.js">
+  <link rel="modulepreload" href="js/opening.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/odds.js">
+  <link rel="modulepreload" href="js/pull-words.js">
+  <link rel="modulepreload" href="js/settle.js">
+  <link rel="modulepreload" href="js/tilt.js">
+  <link rel="modulepreload" href="js/tilt-math.js">
+  <link rel="modulepreload" href="js/story.js">
+  <link rel="modulepreload" href="js/sale.js">
+  <link rel="modulepreload" href="js/story-place.js">
+  <link rel="modulepreload" href="js/set.js">
+  <link rel="modulepreload" href="js/set-filter.js">
+  <link rel="modulepreload" href="js/video.js">
+  <link rel="modulepreload" href="js/trailer-rules.js">
+  <link rel="modulepreload" href="js/footer.js">
+  <link rel="icon" type="image/png" href="img/icon-64.png">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ben Clauser's projects">
+  <meta property="og:title" content="One More Pack: open packs and run a card shop in Roblox">
+  <meta property="og:description" content="Rip a pack with the game's real odds, then follow your card through One More Pack, the Roblox game where you run a card shop and fight beside your cards.">
+  <meta property="og:url" content="https://benringia.github.io/one-more-pack-landing/">
+  <meta property="og:image" content="https://benringia.github.io/one-more-pack-landing/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A First Spark booster pack on the counter of a card shop at night, beside the words One more pack.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "One More Pack",
+      "url": "https://www.roblox.com/games/75599593337434",
+      "description": "A Roblox game where you run a card shop: rip packs with real odds, sell your pulls to customers and summon your cards to fight seven bosses with friends.",
+      "image": "https://benringia.github.io/one-more-pack-landing/img/og.jpg",
+      "gamePlatform": "Roblox",
+      "applicationCategory": "Game",
+      "genre": ["Simulation", "Card game", "Action"],
+      "playMode": ["SinglePlayer", "CoOp"],
+      "author": { "@type": "Person", "name": "Ben Clauser" },
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+      "trailer": {
+        "@type": "VideoObject",
+        "name": "One More Pack trailer",
+        "description": "Thirty seconds of One More Pack: ripping packs, fighting beside your cards, filling the binder and selling cards in the shop.",
+        "thumbnailUrl": "https://benringia.github.io/one-more-pack-landing/video/trailer-poster.webp",
+        "contentUrl": "https://benringia.github.io/one-more-pack-landing/video/trailer.mp4",
+        "uploadDate": "2026-12-04",
+        "duration": "PT30S"
+      }
+    }
+  </script>
+</head>
+<body>
+  <p class="file-note">Opened as a file, this page can't run its scripts, so nothing moves. To see it move, run <code>python -m http.server 8080</code> in this folder and open <code>http://localhost:8080/</code>.</p>
+  <header class="site-header">
+    <a class="wordmark" href="#top">One More Pack</a>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="how-it-moves.html">How this page moves</a>
+      <button class="motion-switch" type="button" aria-pressed="false" hidden>
+        <span class="motion-switch__track" aria-hidden="true"></span>
+        Reduce motion
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <!-- A phone shows a blurred, dimmed crop of the shop, blown up: the 640 holds all of it that shows, so narrow
+           screens ask for less than their width (the preload above asks for the same) -->
+      <picture>
+        <source type="image/avif" srcset="img/shop-night-640.avif 640w, img/shop-night-1024.avif 1024w" sizes="(max-width: 40rem) 40vw, 100vw">
+        <img class="hero__backdrop" src="img/shop-night-1024.webp" srcset="img/shop-night-640.webp 640w, img/shop-night-1024.webp 1024w" sizes="(max-width: 40rem) 40vw, 100vw" alt="" width="1024" height="572" fetchpriority="high">
+      </picture>
+      <div class="hero__shade"></div>
+      <div class="hero__wash"></div>
+
+      <div class="hero__inner">
+        <h1 id="hero-title">One more pack.</h1>
+
+        <div class="hero__copy">
+          <p>Run a card shop in Roblox. Rip packs, sell what you pull and keep the best. Then your cards come to life and fight beside you.</p>
+          <a class="button" href="https://www.roblox.com/games/75599593337434">Play free on Roblox</a>
+          <p class="hero__odds">Real odds from the game: a Legendary in 1 of every 100 packs.</p>
+        </div>
+
+        <div class="opening" data-state="sealed">
+          <p class="opening__hint" id="rip-hint">Your first pack is a gift from Pish: its last card is Very Rare or better. Drag the strip across to open it.</p>
+
+          <div class="pack">
+            <div class="pack__body" role="img" aria-label="A sealed First Spark booster pack of five cards">
+              <picture>
+                <source type="image/avif" srcset="img/pack-art-300.avif 300w, img/pack-art-600.avif 600w" sizes="(min-width: 60rem) 16rem, 11rem">
+                <img src="img/pack-art-300.webp" srcset="img/pack-art-300.webp 300w, img/pack-art-600.webp 600w" sizes="(min-width: 60rem) 16rem, 11rem" alt="" width="300" height="447" decoding="async" fetchpriority="high">
+              </picture>
+              <span class="pack__title">First<br>Spark</span>
+              <span class="pack__ribbon">Booster pack</span>
+              <span class="pack__count">5 cards</span>
+              <span class="pack__sheen"></span>
+              <span class="pack__glow"></span>
+            </div>
+            <span class="pack__crimp pack__crimp--bottom"></span>
+            <div class="pack__top">
+              <span class="pack__crimp"></span>
+              <span class="pack__tab"></span>
+            </div>
+            <button class="pack__strip" type="button" aria-describedby="rip-hint" hidden><span class="visually-hidden">Open the pack</span></button>
+          </div>
+
+          <!-- The five cards; opening.js puts each pull's card in. Their pictures wait (lazy, in a row hidden until a pack
+               tears) so they never share a slow line with the pack art: opening.js lets them load once it is in. -->
+          <ol class="pull" role="list" aria-label="The cards in your pack">
+            <li class="card" data-rarity="common">
+              <div class="card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="358" loading="lazy" fetchpriority="low" decoding="async">
+                  <p class="face__name card__name"></p>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="343" loading="lazy" fetchpriority="low" decoding="async">
+                </div>
+              </div>
+            </li>
+            <li class="card" data-rarity="common">
+              <div class="card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="358" loading="lazy" fetchpriority="low" decoding="async">
+                  <p class="face__name card__name"></p>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="343" loading="lazy" fetchpriority="low" decoding="async">
+                </div>
+              </div>
+            </li>
+            <li class="card" data-rarity="common">
+              <div class="card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="358" loading="lazy" fetchpriority="low" decoding="async">
+                  <p class="face__name card__name"></p>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="343" loading="lazy" fetchpriority="low" decoding="async">
+                </div>
+              </div>
+            </li>
+            <li class="card" data-rarity="common">
+              <div class="card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="358" loading="lazy" fetchpriority="low" decoding="async">
+                  <p class="face__name card__name"></p>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 7.5rem, 20vw" alt="" width="240" height="343" loading="lazy" fetchpriority="low" decoding="async">
+                </div>
+              </div>
+            </li>
+            <li class="card" data-rarity="rare">
+              <div class="card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 11.5rem, 40vw" alt="" width="240" height="358" loading="lazy" fetchpriority="low" decoding="async">
+                  <p class="face__name card__name"></p>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 11.5rem, 40vw" alt="" width="240" height="343" loading="lazy" fetchpriority="low" decoding="async">
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="pull__result" aria-live="polite"></p>
+          <button class="opening__again pill" type="button" hidden>Open one more</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="story">
+      <div class="story__stage">
+        <div class="story__copy">
+          <article class="beat" data-beat="sell">
+            <h2>Sell what you pull</h2>
+            <p>Every card has a market price. Put your best pulls in the glass cases, stock the shelves with packs and serve the customers at your register. More cash, more packs.</p>
+          </article>
+          <article class="beat" data-beat="summon">
+            <h2>Summon your cards</h2>
+            <p>Every card is a creature. Summon one and it follows you into the Wild, levels up and fights beside you. There are more than 40 of them, in five elements.</p>
+          </article>
+          <article class="beat" data-beat="bosses">
+            <h2>Take on the bosses together</h2>
+            <p>Seven bosses wait beyond the shop, up to the Prism Hydra and its 60,000 HP. Team up with friends, bring your strongest cards and win their loot.</p>
+          </article>
+        </div>
+
+        <div class="story__visual">
+          <div class="scene scene--sell">
+            <picture>
+              <source type="image/avif" srcset="img/scene-shop-768.avif 768w, img/scene-shop-1280.avif 1280w" sizes="(min-width: 60rem) 46rem, 100vw">
+              <img class="scene__img" src="img/scene-shop-768.webp" srcset="img/scene-shop-768.webp 768w, img/scene-shop-1280.webp 1280w" sizes="(min-width: 60rem) 46rem, 100vw" alt="Customers buying packs at the counter of a card shop, with two dogs on the counter" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+            <div class="case">
+              <div class="case__card" data-rarity="legendary">
+                <div class="face">
+                  <img class="face__art" src="img/cards/solarion-240.webp" srcset="img/cards/solarion-240.webp 240w, img/cards/solarion-480.webp 480w" sizes="(min-width: 60rem) 10rem, 18vw" alt="A phoenix in golden armour with a sun halo" width="240" height="358" loading="lazy" decoding="async">
+                  <p class="face__name case__name">Solarion</p>
+                </div>
+              </div>
+              <p class="price-tag"><span class="visually-hidden">Price: $90.00</span><span class="price-tag__amount" aria-hidden="true">$90.00</span></p>
+            </div>
+            <p class="cash"><span class="cash__label">Shop cash</span> <span class="cash__value"><span class="visually-hidden">$114.00</span><span class="cash__digits" aria-hidden="true">$114.00</span></span></p>
+          </div>
+
+          <div class="scene scene--summon">
+            <picture>
+              <source type="image/avif" srcset="img/scene-summon-768.avif 768w, img/scene-summon-1280.avif 1280w" sizes="(min-width: 60rem) 46rem, 100vw">
+              <img class="scene__img" src="img/scene-summon-768.webp" srcset="img/scene-summon-768.webp 768w, img/scene-summon-1280.webp 1280w" sizes="(min-width: 60rem) 46rem, 100vw" alt="A player holds up a card and summons Voidmaw, a giant cosmic dragon" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+          </div>
+
+          <div class="scene scene--bosses">
+            <picture>
+              <source type="image/avif" srcset="img/scene-boss-768.avif 768w, img/scene-boss-1280.avif 1280w" sizes="(min-width: 60rem) 46rem, 100vw">
+              <img class="scene__img" src="img/scene-boss-768.webp" srcset="img/scene-boss-768.webp 768w, img/scene-boss-1280.webp 1280w" sizes="(min-width: 60rem) 46rem, 100vw" alt="A player and a fire phoenix fight the Prism Hydra, a giant crystal hydra" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+          </div>
+        </div>
+
+        <div class="story__progress" aria-hidden="true"><span class="story__pish"><img class="story__sheet" src="img/pish-trot.webp" alt="" width="512" height="384" loading="lazy" decoding="async"></span></div>
+      </div>
+    </section>
+
+    <section class="set" aria-labelledby="set-title">
+      <div class="set__head">
+        <h2 id="set-title">Keep the best</h2>
+        <p>All 37 cards of the First Spark set, from 15 Commons to 3 Legendaries. Every one of them is a creature you can summon.</p>
+      </div>
+      <div class="set__tools">
+        <div class="set__filters" role="group" aria-label="Show cards by element" hidden>
+          <button class="pill" type="button" data-element="all" aria-pressed="true">All</button>
+          <button class="pill" type="button" data-element="Ember" aria-pressed="false">Fire</button>
+          <button class="pill" type="button" data-element="Bloom" aria-pressed="false">Nature</button>
+          <button class="pill" type="button" data-element="Tide" aria-pressed="false">Water</button>
+          <button class="pill" type="button" data-element="Volt" aria-pressed="false">Electric</button>
+          <button class="pill" type="button" data-element="Shade" aria-pressed="false">Dark</button>
+        </div>
+        <p class="set__count" aria-live="polite">All 37 cards.</p>
+      </div>
+      <ul class="set__grid" role="list">
+        <!-- set:start -->
+          <li class="set-card" data-element="Ember" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/cindercub-240.webp" srcset="img/cards/cindercub-240.webp 240w, img/cards/cindercub-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A little fire bear cub" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Cindercub</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/puffpuddle-240.webp" srcset="img/cards/puffpuddle-240.webp 240w, img/cards/puffpuddle-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A baby sea otter" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Puffpuddle</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/sprouthop-240.webp" srcset="img/cards/sprouthop-240.webp 240w, img/cards/sprouthop-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A little tree sprite" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Sprouthop</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/zappit-240.webp" srcset="img/cards/zappit-240.webp 240w, img/cards/zappit-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="An electric bunny" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Zappit</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/gloomlet-240.webp" srcset="img/cards/gloomlet-240.webp 240w, img/cards/gloomlet-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A little shadow bat" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Gloomlet</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/ashbeak-240.webp" srcset="img/cards/ashbeak-240.webp 240w, img/cards/ashbeak-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="An ash-grey ember chick" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Ashbeak</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/shellshy-240.webp" srcset="img/cards/shellshy-240.webp 240w, img/cards/shellshy-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A shy baby sea turtle" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Shellshy</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/mossmole-240.webp" srcset="img/cards/mossmole-240.webp 240w, img/cards/mossmole-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A forest mole" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Mossmole</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/fizzlebug-240.webp" srcset="img/cards/fizzlebug-240.webp 240w, img/cards/fizzlebug-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="An electric bumblebee" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Fizzlebug</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/wispurr-240.webp" srcset="img/cards/wispurr-240.webp 240w, img/cards/wispurr-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A ghost kitten" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Wispurr</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/coalbit-240.webp" srcset="img/cards/coalbit-240.webp 240w, img/cards/coalbit-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A baby coal salamander" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Coalbit</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/driplet-240.webp" srcset="img/cards/driplet-240.webp 240w, img/cards/driplet-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A little white sea bird on a coral reef" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Driplet</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/petalpaw-240.webp" srcset="img/cards/petalpaw-240.webp 240w, img/cards/petalpaw-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A flower squirrel" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Petalpaw</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/sparkrat-240.webp" srcset="img/cards/sparkrat-240.webp 240w, img/cards/sparkrat-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="An electric mouse" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Sparkrat</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="common">
+            <div class="set-card__face face">
+              <img src="img/cards/hushmoth-240.webp" srcset="img/cards/hushmoth-240.webp 240w, img/cards/hushmoth-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A fluffy moth with rainbow wings" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Hushmoth</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Common</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/blazehound-240.webp" srcset="img/cards/blazehound-240.webp 240w, img/cards/blazehound-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A fiery dachshund puppy" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Blazehound</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/reefray-240.webp" srcset="img/cards/reefray-240.webp 240w, img/cards/reefray-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A coral manta ray" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Reefray</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/thornback-240.webp" srcset="img/cards/thornback-240.webp 240w, img/cards/thornback-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A thorn boar" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Thornback</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/boltlynx-240.webp" srcset="img/cards/boltlynx-240.webp 240w, img/cards/boltlynx-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="An electric lynx" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Boltlynx</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/nightowl-240.webp" srcset="img/cards/nightowl-240.webp 240w, img/cards/nightowl-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A shadow owl" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Nightowl</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/magmaw-240.webp" srcset="img/cards/magmaw-240.webp 240w, img/cards/magmaw-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A lava salamander" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Magmaw</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/mistfin-240.webp" srcset="img/cards/mistfin-240.webp 240w, img/cards/mistfin-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A mist seal pup" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Mistfin</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/vinewyrm-240.webp" srcset="img/cards/vinewyrm-240.webp 240w, img/cards/vinewyrm-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A vine serpent" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Vinewyrm</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="rare">
+            <div class="set-card__face face">
+              <img src="img/cards/stormjack-240.webp" srcset="img/cards/stormjack-240.webp 240w, img/cards/stormjack-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A storm ram" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Stormjack</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Rare</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="epic">
+            <div class="set-card__face face">
+              <img src="img/cards/infernox-240.webp" srcset="img/cards/infernox-240.webp 240w, img/cards/infernox-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A red striped dinosaur with a flaming crest" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Infernox</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Epic</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="epic">
+            <div class="set-card__face face">
+              <img src="img/cards/abyssal-koi-240.webp" srcset="img/cards/abyssal-koi-240.webp 240w, img/cards/abyssal-koi-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A glowing crystal fish of the deep sea" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Abyssal Koi</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Epic</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="epic">
+            <div class="set-card__face face">
+              <img src="img/cards/thunderhorn-240.webp" srcset="img/cards/thunderhorn-240.webp 240w, img/cards/thunderhorn-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A white stag with antlers of lightning" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Thunderhorn</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Epic</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="epic">
+            <div class="set-card__face face">
+              <img src="img/cards/eclipse-fox-240.webp" srcset="img/cards/eclipse-fox-240.webp 240w, img/cards/eclipse-fox-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A three-tailed shadow fox" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Eclipse Fox</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Epic</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="legendary">
+            <div class="set-card__face face">
+              <img src="img/cards/solarion-240.webp" srcset="img/cards/solarion-240.webp 240w, img/cards/solarion-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A phoenix in golden armour with a sun halo" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Solarion</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Legendary</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="legendary">
+            <div class="set-card__face face">
+              <img src="img/cards/voidmaw-240.webp" srcset="img/cards/voidmaw-240.webp 240w, img/cards/voidmaw-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A cosmic void dragon" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Voidmaw</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Legendary</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Ember" data-rarity="very-rare">
+            <div class="set-card__face face">
+              <img src="img/cards/emberwing-240.webp" srcset="img/cards/emberwing-240.webp 240w, img/cards/emberwing-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A fire swallow" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Emberwing</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Very Rare</span> <span>Fire</span></p>
+          </li>
+          <li class="set-card" data-element="Tide" data-rarity="very-rare">
+            <div class="set-card__face face">
+              <img src="img/cards/tidecaller-240.webp" srcset="img/cards/tidecaller-240.webp 240w, img/cards/tidecaller-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A sea dragon" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Tidecaller</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Very Rare</span> <span>Water</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="very-rare">
+            <div class="set-card__face face">
+              <img src="img/cards/briarhorn-240.webp" srcset="img/cards/briarhorn-240.webp 240w, img/cards/briarhorn-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A bull with horns of thorny vines" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Briarhorn</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Very Rare</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Volt" data-rarity="very-rare">
+            <div class="set-card__face face">
+              <img src="img/cards/voltkit-240.webp" srcset="img/cards/voltkit-240.webp 240w, img/cards/voltkit-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A storm pangolin" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Voltkit</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Very Rare</span> <span>Electric</span></p>
+          </li>
+          <li class="set-card" data-element="Shade" data-rarity="very-rare">
+            <div class="set-card__face face">
+              <img src="img/cards/duskstalker-240.webp" srcset="img/cards/duskstalker-240.webp 240w, img/cards/duskstalker-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A shadow wolf" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Duskstalker</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Very Rare</span> <span>Dark</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="epic">
+            <div class="set-card__face face">
+              <img src="img/cards/bramblequake-240.webp" srcset="img/cards/bramblequake-240.webp 240w, img/cards/bramblequake-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A huge armoured thorn beast with a spiked tail" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Bramblequake</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Epic</span> <span>Nature</span></p>
+          </li>
+          <li class="set-card" data-element="Bloom" data-rarity="legendary">
+            <div class="set-card__face face">
+              <img src="img/cards/leonbloom-240.webp" srcset="img/cards/leonbloom-240.webp 240w, img/cards/leonbloom-480.webp 480w" sizes="(min-width: 84rem) 12.5rem, (min-width: 64rem) 14vw, (min-width: 48rem) 21vw, 30vw" alt="A lion with a mane of flowers and golden armour" width="240" height="358" loading="lazy" decoding="async">
+              <p class="face__name">Leonbloom</p>
+            </div>
+            <p class="set-card__meta"><span class="set-card__rarity">Legendary</span> <span>Nature</span></p>
+          </li>
+        <!-- set:end -->
+      </ul>
+    </section>
+
+    <section class="watch" aria-labelledby="watch-title">
+      <h2 id="watch-title">Thirty seconds of the game</h2>
+      <!-- The poster waits under the video as a lazy picture (a poster attribute loads with the page); the video draws
+           over it once it has frames -->
+      <div class="watch__frame">
+        <img class="watch__poster" src="video/trailer-poster.webp" alt="" width="960" height="540" loading="lazy" decoding="async">
+        <video class="watch__video" muted playsinline loop preload="none" controls width="960" height="540" aria-describedby="watch-desc">
+          <source src="video/trailer.webm" type="video/webm; codecs=av01.0.04M.08">
+          <source src="video/trailer.mp4" type="video/mp4">
+        </video>
+        <button class="watch__toggle pill" type="button" hidden>Play the trailer</button>
+      </div>
+      <p class="watch__desc" id="watch-desc">The trailer has no sound. It shows ripping packs, fighting wild monsters and bosses beside your cards, filling the binder and selling cards in the shop.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="pish">
+        <img class="pish__img" src="img/pish-peek-256.webp" srcset="img/pish-peek-256.webp 256w, img/pish-peek-512.webp 512w" sizes="(min-width: 60rem) 10rem, 7rem" alt="Pish the dog" width="256" height="202" loading="lazy" decoding="async">
+        <p class="pish__line">Your first pack is on me. Come and find me in the shop!</p>
+      </div>
+      <div class="site-footer__cta">
+        <a class="button" href="https://www.roblox.com/games/75599593337434">Play free on Roblox</a>
+        <p class="gift">Type the code <code class="gift-code">ONEMOREPACK</code> in the game's Store for $250 of shop cash and two First Spark packs. <button class="copy-code pill" type="button" hidden>Copy code</button></p>
+      </div>
+      <nav class="site-footer__links" aria-label="More">
+        <a href="how-it-moves.html">How this page moves</a>
+        <a href="https://benringia.github.io/projects/">More projects by Ben Clauser</a>
+      </nav>
+      <p class="site-footer__credit">One More Pack is a Roblox game by Ben Clauser.</p>
+    </div>
+  </footer>
+</body>
+</html>

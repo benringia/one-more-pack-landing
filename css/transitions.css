@@ -1,0 +1,91 @@
+/* The page change between the home page and How this page moves: a cross-document view transition. The pages slide
+   past each other, 22% of the screen, crossfading through a blur of up to 10 px, in 0.5 s on the move ease (the
+   story's push to the bosses, page-sized), and the pack flies from its place on one page to its place on the other.
+   Both pages link this file. The boot script in each page's head says which way it goes (forward onto How this page
+   moves, back onto the home page) and leaves the pack out when it can't be seen. Browsers without view transitions
+   change pages as usual; reduced motion turns it off. */
+
+@view-transition {
+  navigation: auto;
+}
+
+.pack {
+  view-transition-name: pack;
+}
+
+/* The pack's flight, and the timing the pages' slides inherit */
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-move);
+}
+
+/* The pages slide past each other. A pack in sight on only one of the two pages (a phone reaches How this page moves
+   from the footer, far below the home page's pack) has nothing to fly to: it slides with its page, rather than the
+   browser's fade where it stands. The slides are measured in vw so the pack's slide matches its page's. */
+:root:active-view-transition-type(forward)::view-transition-old(root),
+:root:active-view-transition-type(forward)::view-transition-old(pack):only-child {
+  animation-name: page-out-left;
+}
+
+:root:active-view-transition-type(forward)::view-transition-new(root),
+:root:active-view-transition-type(forward)::view-transition-new(pack):only-child {
+  animation-name: page-in-right;
+}
+
+:root:active-view-transition-type(back)::view-transition-old(root),
+:root:active-view-transition-type(back)::view-transition-old(pack):only-child {
+  animation-name: page-out-right;
+}
+
+:root:active-view-transition-type(back)::view-transition-new(root),
+:root:active-view-transition-type(back)::view-transition-new(pack):only-child {
+  animation-name: page-in-left;
+}
+
+@keyframes page-out-left {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(-22vw);
+  }
+}
+
+@keyframes page-in-right {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(22vw);
+  }
+}
+
+@keyframes page-out-right {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(22vw);
+  }
+}
+
+@keyframes page-in-left {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(-22vw);
+  }
+}
+
+/* Reduced motion: the new page is simply there. !important because a (*) pseudo-element counts for less than a
+   named one, so the direction rules above would otherwise win. */
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"])::view-transition-group(*),
+  :root:not([data-motion="full"])::view-transition-old(*),
+  :root:not([data-motion="full"])::view-transition-new(*) {
+    animation: none !important;
+  }
+}
