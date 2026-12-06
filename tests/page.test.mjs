@@ -239,6 +239,8 @@ test('the hero melts into the worlds instead of ending on a flat band', () => {
   assert.match(css, /\.js \.hero__backdrop \{\s*mask-image: linear-gradient\(180deg, #000 50%, transparent 76%\);/);
   // its shade fades out with it, or the shade's own bottom edge draws a line across the page
   assert.match(css, /\.js \.hero__shade \{[^}]*mask-image: linear-gradient\(180deg, #000 62%, transparent\);/);
+  // on a computer no copy sits over the bottom right, so the dog peeking there stays, fading out before the hero's edge
+  assert.match(css, /@media \(min-width: 60rem\) \{\s*\.js \.hero__backdrop \{\s*mask-image: linear-gradient\(180deg, #000 50%, transparent 76%\), radial-gradient\(17% 21% at 87% 82%, #000 50%, transparent 100%\);/);
 });
 
 // The head script sets .js before the first paint; worlds.js adds .has-worlds only once the page's modules have run.

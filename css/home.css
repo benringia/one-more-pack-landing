@@ -890,7 +890,13 @@
   mask-image: linear-gradient(180deg, #000 62%, transparent);
 }
 
+/* On a computer no copy sits over the bottom right, so the dog peeking over the counter there stays; it fades out
+   before the hero's bottom edge, which would otherwise cut it off in a straight line as the page scrolls */
 @media (min-width: 60rem) {
+  .js .hero__backdrop {
+    mask-image: linear-gradient(180deg, #000 50%, transparent 76%), radial-gradient(17% 21% at 87% 82%, #000 50%, transparent 100%);
+  }
+
   .js .hero__shade {
     background:
       linear-gradient(90deg, rgb(26 19 64 / 0.94) 0%, rgb(26 19 64 / 0.8) 33%, rgb(26 19 64 / 0.15) 60%, rgb(26 19 64 / 0) 100%),
