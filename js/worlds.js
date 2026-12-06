@@ -36,10 +36,12 @@ function picture(name) {
   frame.append(source, img);
   // set last, with the source already in place, so only one of the two files is fetched
   img.src = `img/${name}.webp`;
-  img.decode().then(
-    () => img.classList.add('is-ready'),
-    () => {},
-  );
+  const show = () => img.classList.add('is-ready');
+  // decode() can turn down a picture that still loads (a browser may refuse to decode ahead): it shows once loaded
+  img.decode().then(show, () => {
+    if (img.complete && img.naturalWidth) show();
+    else img.addEventListener('load', show, { once: true });
+  });
   return frame;
 }
 
