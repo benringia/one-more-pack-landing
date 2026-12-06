@@ -110,3 +110,16 @@ test("the worlds' pictures wait: neither page's HTML nor CSS names them", () => 
     assert.doesNotMatch(read(file), /world-(shop|wild|abyss)/, file);
   }
 });
+
+// Their code waits with them: main.js imports worlds.js at the first scroll, so the first screen loads what it did
+// before the worlds. It then asks for all of their modules at once, or a slow line would wait a round trip per wave.
+test("the worlds' code waits for the first scroll too, then comes in one round trip", () => {
+  const main = read('js/main.js');
+  assert.ok(!importsOf('js/main.js').includes('js/worlds.js'), 'main.js imports worlds.js up front');
+  assert.match(main, /import\('\.\/worlds\.js'\)/);
+  const listed = main.match(/const WORLD_MODULES = \[([^\]]*)\]/)?.[1] ?? '';
+  const asked = [...listed.matchAll(/'([\w-]+)'/g)].map(([, name]) => `js/${name}.js`).sort();
+  const loaded = new Set(importsOf('js/main.js'));
+  const needed = ['js/worlds.js', ...importsOf('js/worlds.js')].filter((file) => !loaded.has(file)).sort();
+  assert.deepEqual(asked, needed);
+});

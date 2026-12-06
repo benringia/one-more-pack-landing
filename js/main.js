@@ -8,11 +8,26 @@ import { initStory } from './story.js';
 import { initSet } from './set.js';
 import { initVideo } from './video.js';
 import { initFooter } from './footer.js';
-import { initWorlds } from './worlds.js';
 
 // ScrollTrigger measures where everything sits when it refreshes. The hero grows and shrinks as the pull comes and
 // goes, and the set as it is filtered, moving everything below them, so it measures again once their heights settle
 // (the hero's once its pack opening has settled too: whenSettled).
+// The worlds behind the page past the hero (worlds.js) start at the first scroll, and their code waits with their
+// pictures, so the first screen loads what it did before them. Their modules are asked for all at once: imported
+// alone, worlds.js would find its own imports only once it arrived, a round trip per wave on a slow line.
+const WORLD_MODULES = ['worlds', 'world-rules', 'motes', 'mote-math'];
+
+function loadWorlds(story) {
+  for (const name of WORLD_MODULES) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `js/${name}.js` }));
+  }
+  import('./worlds.js').then(
+    ({ initWorlds }) => initWorlds({ story }),
+    // offline or blocked: the page stays on the night behind it, as it was before the worlds
+    () => {},
+  );
+}
+
 function refreshWhenResized(el, whenSettled = (job) => job()) {
   if (!el || !('ResizeObserver' in window)) return;
   let height = el.offsetHeight;
@@ -52,8 +67,11 @@ if (ready) {
       if (watch) initVideo(watch);
       const footer = document.querySelector('.site-footer');
       if (footer) initFooter(footer);
-      // the game's places behind the page past the hero, following the story
-      initWorlds({ story: story ?? { timing: () => null } });
+      // the game's places behind the page past the hero, following the story: at the first scroll (a tap on the pack
+      // doesn't scroll), or at once on a page reloaded part way down
+      const worlds = () => loadWorlds(story ?? { timing: () => null });
+      if (scrollY > 0) worlds();
+      else addEventListener('scroll', worlds, { once: true, passive: true });
     },
   ]);
 }

@@ -2,9 +2,9 @@
 // behind Summon (opening out of the case card, the way the summon picture does), the Crystal Abyss behind Bosses
 // (pushed in from the right, like the boss picture), and home to the shop for the set, the trailer and the footer.
 // Pinned, they follow the story's own scrubbed timeline, its lag and its snap to each beat included (story.js
-// timing()); stacked (reduced motion, short screens) they fade from part to part. Nothing loads or runs before the
-// first scroll, so the first screen is as fast as without them. How much of each world shows is world-rules.js; the
-// floating things are motes.js.
+// timing()); stacked (reduced motion, short screens) they fade from part to part. main.js imports this at the first
+// scroll, so nothing of the worlds, code or pictures, loads before it and the first screen is as fast as without them.
+// How much of each world shows is world-rules.js; the floating things are motes.js.
 import { EASE, whenMotion } from './motion.js';
 import { createMotes } from './motes.js';
 import {
@@ -190,11 +190,9 @@ export function initWorlds({ story }) {
     wake();
   });
 
-  // The first scroll starts it all (a tap on the pack doesn't); a page reloaded part way down starts at once
+  // Called at the first scroll (main.js), so the pictures come in at once
   function start() {
-    if (started) return;
     started = true;
-    removeEventListener('scroll', start);
     for (const world of WORLDS) layers[world].append(picture(PICTURES[world]));
     measure();
     if (full) render(0);
@@ -237,6 +235,5 @@ export function initWorlds({ story }) {
     },
   );
 
-  if (scrollY > 0) start();
-  else addEventListener('scroll', start, { passive: true });
+  start();
 }
