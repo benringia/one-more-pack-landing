@@ -129,8 +129,8 @@ test('three kinds of floating things, fewer on phones', () => {
 
 test('none of them flickers faster than once a second', () => {
   for (const [kind, preset] of Object.entries(MOTES)) {
-    // a blinker's brightness is a sine squared: two peaks for each turn of the sine
-    const perSecond = ((preset.speed[1] * preset.pulse) / (2 * Math.PI)) * (preset.blink ? 2 : 1);
+    // each kind peaks once for each turn of its pulse (mote-math.js moteAlpha)
+    const perSecond = (preset.speed[1] * preset.pulse) / (2 * Math.PI);
     assert.ok(perSecond <= 1, `${kind}: ${perSecond.toFixed(2)} a second`);
   }
 });
