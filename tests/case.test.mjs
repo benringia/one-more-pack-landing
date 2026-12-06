@@ -214,6 +214,16 @@ test('the Speed section gives the measured numbers and how they were measured', 
   assert.ok(words.includes('2.5 s'), "the line Google calls good, which the slow phone's home page misses");
 });
 
+// The worlds came after those numbers. On a busier machine every time runs slower, so they were measured again next
+// to the build without them, in turn: the section dates both rounds and gives the comparison, what the worlds cost the
+// pack's reveal, and what a slow line's rating does to the bytes (Chrome fetches lazy pictures sooner on 3G)
+test('the Speed section dates its numbers and measures the worlds next to the build without them', () => {
+  const words = text(html.match(/<section\b[^>]*\bid="speed"[^>]*>([\s\S]*?)<\/section>/)[1]);
+  for (const fact of ['December 5', 'December 6', 'within 0.08 s', 'within 0.01 s', '245 KB in 33 requests', 'about 36 KB', 'first scroll', '193 ms against 172', '157 ms', 'about 1 MB']) {
+    assert.ok(words.includes(fact), `fact: ${fact}`);
+  }
+});
+
 // A project site can't serve robots.txt (it belongs at the domain's root), so the sitemap goes in by hand
 test('the search section says how the pages reach search engines: a sitemap, sent through Search Console', () => {
   const section = html.match(/<section\b[^>]*\bid="search"[^>]*>([\s\S]*?)<\/section>/);

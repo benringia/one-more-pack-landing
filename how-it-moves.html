@@ -424,7 +424,7 @@
       <h2 id="speed-title">Speed</h2>
       <div class="topic__body">
         <p>The pictures come as AVIF, with WebP for older browsers, sized for each screen. The card paintings and the story's pictures load when they're needed, and the trailer waits until it's close. GSAP and the page's own scripts come from the site itself and run after the page has drawn.</p>
-        <p>Measured in Chrome 158 with nothing cached, on a local copy of the site served the way GitHub Pages serves it (HTTP/2, compressed). On a slow phone: a 390&nbsp;x&nbsp;844 screen, the processor slowed 4 times and a 1.44&nbsp;Mbit/s line that takes 562.5&nbsp;ms for each request.</p>
+        <p>Measured in Chrome 158 on December 5, with nothing cached, on a local copy of the site served the way GitHub Pages serves it (HTTP/2, compressed). On a slow phone: a 390&nbsp;x&nbsp;844 screen, the processor slowed 4 times and a 1.44&nbsp;Mbit/s line that takes 562.5&nbsp;ms for each request.</p>
         <ul class="facts">
           <li>Home page: its largest paint, the pack, lands 2.60&nbsp;s in (the middle of 5 runs), after a first paint at 2.28&nbsp;s, and nothing shifts as it loads. 241&nbsp;KB to load, in 32 requests, 89&nbsp;KB of it scripts.</li>
           <li>This page: its largest paint at 1.92&nbsp;s, nothing shifting. 203&nbsp;KB, 70&nbsp;KB of it scripts.</li>
@@ -432,6 +432,8 @@
         </ul>
         <p>On a computer (1440&nbsp;x&nbsp;900, full speed, 10&nbsp;Mbit/s and 40&nbsp;ms a request) the largest paint lands at 0.38&nbsp;s on the home page, its headline, and at 0.28&nbsp;s here, with layout shifts of 0.0015 and 0.0013.</p>
         <p>Google calls a largest paint within 2.5&nbsp;s good. On the slow phone the home page misses that by a tenth of a second: the pack art shares the line with the scripts, the fonts and the shop picture behind it. Sending the pack's script ahead of the rest would close the gap.</p>
+        <p>The worlds behind the page came after those numbers. On December 6 both builds were measured again, in turn, on a machine busier than the day before: every time ran slower, so the comparison is what counts. The home page's largest paint landed within 0.08&nbsp;s of the build without the worlds on the slow phone (two rounds of five runs) and within 0.01&nbsp;s on the computer, nothing more shifted, and the tap's next frame came within 8&nbsp;ms of it. While the cards come out, the slow phone's longest task grew by about 20&nbsp;ms, 193&nbsp;ms against 172 (the middle of six runs each), from the masks that melt the hero into the page: without them, 157&nbsp;ms in three runs.</p>
+        <p>What a phone loads depends on how fast Chrome rates its line. Rated 4G, the home page loads 245&nbsp;KB in 33 requests, 2&nbsp;KB more than without the worlds, whose code and pictures, about 36&nbsp;KB, wait for the first scroll. Rated 3G, as the slow line mostly was on the 6th, Chrome also fetches the lazy pictures within 2,500&nbsp;px of the screen as the page opens, the story's pictures and the set's first cards: about 1&nbsp;MB in 53 requests, with the worlds or without. Holding those pictures until the story comes near, the way the worlds wait, would keep that first load small.</p>
         <p>What measuring changed:</p>
         <ul class="facts">
           <li>The display font is cut to the letters and widths the pages use: 66&nbsp;KB down to 29.</li>
@@ -439,6 +441,7 @@
           <li>The home page starts in three steps, each after a paint, so the pack shows between them instead of waiting for all three.</li>
           <li>The trailer's still is a lazy picture under the video, not a poster that loads with the page.</li>
           <li>Phones get the 640&nbsp;px shop picture: blurred and dimmed behind the pack, it looks the same as the 1024.</li>
+          <li>The worlds' pictures and code wait for your first scroll, so they can never hold up the first screen or be its largest paint.</li>
         </ul>
       </div>
     </section>
