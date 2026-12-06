@@ -32,3 +32,9 @@ test('each font file stays under 90 KB', () => {
   assert.ok(size('fonts/fredoka.woff2') <= 90 * KB);
   assert.ok(size('fonts/atkinson-next.woff2') <= 90 * KB);
 });
+
+test("the worlds' pictures are small: blurred, they need few bytes", () => {
+  for (const name of ['world-shop-960', 'world-wild-680', 'world-abyss-960']) {
+    for (const ext of ['avif', 'webp']) assert.ok(size(`img/${name}.${ext}`) <= 24 * KB, `${name}.${ext}`);
+  }
+});

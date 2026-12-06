@@ -103,3 +103,10 @@ test('the card row waits: none of its pictures loads with the page', () => {
   assert.equal(pictures.length, 10, 'five cards, a face and a back each');
   for (const img of pictures) assert.equal(attr(img, 'loading'), 'lazy', img);
 });
+
+// worlds.js loads them after the first scroll, so they can never hold up the first screen or become its largest paint
+test("the worlds' pictures wait: neither page's HTML nor CSS names them", () => {
+  for (const file of ['index.html', 'how-it-moves.html', 'css/base.css', 'css/home.css', 'css/case.css', 'css/transitions.css']) {
+    assert.doesNotMatch(read(file), /world-(shop|wild|abyss)/, file);
+  }
+});

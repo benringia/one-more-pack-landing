@@ -1,9 +1,10 @@
 """Builds the page's images from the game's art folder.
 
-Usage: python tools/make-images.py <game repo>/assets/ui
+Usage: python tools/make-images.py [--worlds] <game repo>/assets/ui
 
 Writes AVIF and WebP copies at the sizes the page shows (2x for sharp screens) into img/.
 Never upscales: a size wider than its source is written at the source's width.
+--worlds builds only the pictures behind the page past the hero (js/worlds.js).
 Needs Pillow 11.3 or later (AVIF support).
 """
 
@@ -11,7 +12,7 @@ import argparse
 import re
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "img"
 
@@ -23,6 +24,14 @@ FIRST_SPARK = [
     "Infernox", "Abyssal Koi", "Thunderhorn", "Eclipse Fox", "Solarion", "Voidmaw", "Emberwing",
     "Tidecaller", "Briarhorn", "Voltkit", "Duskstalker", "Bramblequake", "Leonbloom",
 ]
+
+# The worlds behind the page past the hero (js/worlds.js): name -> (source, crop as shares of it (left, top, right,
+# bottom), width, blur radius at that width). Blurred here, so no filter runs while the page scrolls.
+WORLDS = {
+    "world-shop": ("opening/OpeningBackdrop.png", (0, 0, 1, 0.62), 960, 5),  # its shelves and lights, not the dogs below
+    "world-wild": ("covers/FirstSpark.jpg", (0, 0.38, 1, 1), 680, 4),  # the meadow, the mountains, the element lights
+    "world-abyss": ("loading/dungeon_abyss.jpg", (0, 0, 1, 1), 960, 4),
+}
 
 AVIF_QUALITY = 55
 WEBP_QUALITY = 78
@@ -60,12 +69,28 @@ def build(source: Path, name: str, widths: list[int], formats: tuple[str, ...], 
         save(resized(image, width), (out or OUT) / f"{name}-{width}", formats)
 
 
+def build_world(ui: Path, name: str) -> None:
+    source, (left, top, right, bottom), width, radius = WORLDS[name]
+    image = Image.open(ui / source).convert("RGB")
+    w, h = image.size
+    image = image.crop((round(left * w), round(top * h), round(right * w), round(bottom * h)))
+    save(resized(image, width).filter(ImageFilter.GaussianBlur(radius)), OUT / f"{name}-{width}", ("avif", "webp"))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("assets", type=Path, help="the game repo's assets/ui folder")
-    ui = parser.parse_args().assets
+    parser.add_argument("--worlds", action="store_true", help="build only the worlds' pictures")
+    args = parser.parse_args()
+    ui = args.assets
     if not (ui / "card-art").is_dir():
         raise SystemExit(f"{ui} has no card-art folder: pass the game's assets/ui folder")
+
+    for name in WORLDS:
+        build_world(ui, name)
+    if args.worlds:
+        print(f"the worlds' pictures written to {OUT}")
+        return
 
     build(ui / "opening/OpeningBackdrop.png", "shop-night", [640, 1024], ("avif", "webp"))
     build(ui / "packs/FirstSpark.jpg", "pack-art", [300, 600], ("avif", "webp"))
