@@ -171,6 +171,17 @@ test('every image has alt text, a size and a source', () => {
   }
 });
 
+// The background past the hero follows the story to its places: the page says where it goes, when its pictures load,
+// and what it does with less motion
+test('the worlds section says where the background goes and what reduced motion does', () => {
+  const section = html.match(/<section\b[^>]*\bid="worlds"[^>]*>([\s\S]*?)<\/section>/);
+  assert.ok(section, 'no #worlds section');
+  const words = text(section[1]);
+  for (const place of ['shop', 'Wild', 'Crystal Abyss']) assert.ok(words.includes(place), place);
+  assert.ok(words.includes('first scroll'), 'when it loads');
+  assert.match(text(html.match(/<section\b[^>]*\bid="less-motion"[^>]*>([\s\S]*?)<\/section>/)[1]), /worlds/i);
+});
+
 // Numbers mean nothing without how they were taken: the section gives both, and says where the page falls short
 test('the Speed section gives the measured numbers and how they were measured', () => {
   const section = html.match(/<section\b[^>]*\bid="speed"[^>]*>([\s\S]*?)<\/section>/);

@@ -342,6 +342,25 @@
       </div>
     </section>
 
+    <section class="topic" id="worlds" aria-labelledby="worlds-title">
+      <h2 id="worlds-title">The worlds behind it</h2>
+      <div class="topic__body">
+        <p>Past the hero, the background goes where the story goes: the shop at night while you sell, the Wild when you summon, the Crystal Abyss for the bosses, then home to the shop for the set, the trailer and the footer. The whole screen changes place with the story, not only its pictures.</p>
+        <ul class="facts">
+          <li>The hero has no bottom edge: its picture fades into the shop behind it.</li>
+          <li>The Wild opens in a circle from the card in the case, as the summon picture opens from the card.</li>
+          <li>The Crystal Abyss pushes in from the right while the Wild moves 30% to the left, as the boss picture comes in.</li>
+          <li>Home fades in over the Abyss as the set rises from 95% to 30% of the screen's height.</li>
+          <li>The changes run on the story's own timeline and the move curve, so they trail your scroll by the same 0.8&nbsp;s and settle on the same beats.</li>
+          <li>Every world drifts slowly against the page, from 5% of its height down at the top of the page to 5% up at the end.</li>
+          <li>Lamp dust floats in the shop and at home, fireflies blink in the Wild and crystal sparkles rise in the Abyss: 46, 26 and 34 of them (28, 16 and 20 on screens narrower than 720&nbsp;px), on one canvas drawn at no more than 1.5 screen pixels per CSS pixel. It stops when nothing past the hero is on screen or the tab is hidden.</li>
+          <li>The three pictures come from the game, blurred and dimmed before they're saved, so no filter runs while you scroll. Each is under 24&nbsp;KB, and they load at your first scroll, so they never hold up the first screen.</li>
+          <li>With a shade over every world and the brightest pictures dimmed, the words keep a contrast of at least 4.5:1, checked by a script for each world on a computer and a phone.</li>
+        </ul>
+        <p>On screens too short for the story to hold still, the worlds fade from part to part in 0.5&nbsp;s.</p>
+      </div>
+    </section>
+
     <section class="topic" id="set" aria-labelledby="set-title">
       <h2 id="set-title">The set</h2>
       <div class="topic__body">
@@ -396,7 +415,7 @@
     <section class="topic" id="less-motion" aria-labelledby="less-motion-title">
       <h2 id="less-motion-title">Less motion</h2>
       <div class="topic__body">
-        <p>If your system asks for less motion, or you turn on Reduce motion at the top of the page (it remembers), nothing slides, flips or turns: things fade in over 0.3&nbsp;s instead. The pack still opens, its cards fading in face up. The story stays stacked beside its pictures, the trailer waits for you to press play, cards don't tilt and the page change is off.</p>
+        <p>If your system asks for less motion, or you turn on Reduce motion at the top of the page (it remembers), nothing slides, flips or turns: things fade in over 0.3&nbsp;s instead. The pack still opens, its cards fading in face up. The story stays stacked beside its pictures, the trailer waits for you to press play, cards don't tilt and the page change is off. The worlds still change behind the page, by a 0.5&nbsp;s fade, with no drift and nothing floating.</p>
         <p>The switch works the other way too: when your system asks for less motion, it turns the motion back on for this site.</p>
       </div>
     </section>
