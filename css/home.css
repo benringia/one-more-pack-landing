@@ -866,14 +866,15 @@
   height: 100%;
 }
 
-/* The copy stays readable on every world (tools/world-contrast.py checks it) */
+/* The copy stays readable on every world (tools/world-contrast.py checks it). On a computer the story's copy keeps to
+   the left, so the right is lighter; the set, the trailer and the footer use the whole width, so not by much. */
 .worlds__shade {
   background: rgb(26 19 64 / 0.62);
 }
 
 @media (min-width: 60rem) {
   .worlds__shade {
-    background: linear-gradient(90deg, rgb(26 19 64 / 0.8) 0%, rgb(26 19 64 / 0.55) 48%, rgb(26 19 64 / 0.4) 100%);
+    background: linear-gradient(90deg, rgb(26 19 64 / 0.8) 0%, rgb(26 19 64 / 0.55) 48%, rgb(26 19 64 / 0.5) 100%);
   }
 }
 

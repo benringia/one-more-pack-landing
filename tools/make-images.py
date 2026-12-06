@@ -12,7 +12,7 @@ import argparse
 import re
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "img"
 
@@ -26,11 +26,12 @@ FIRST_SPARK = [
 ]
 
 # The worlds behind the page past the hero (js/worlds.js): name -> (source, crop as shares of it (left, top, right,
-# bottom), width, blur radius at that width). Blurred here, so no filter runs while the page scrolls.
+# bottom), width, blur radius at that width, brightness (1: as painted)). Blurred here, so no filter runs while the page
+# scrolls. The bright ones are dimmed so the copy over them stays readable (tools/world-contrast.py checks it).
 WORLDS = {
-    "world-shop": ("opening/OpeningBackdrop.png", (0, 0, 1, 0.62), 960, 5),  # its shelves and lights, not the dogs below
-    "world-wild": ("covers/FirstSpark.jpg", (0, 0.38, 1, 1), 680, 4),  # the meadow, the mountains, the element lights
-    "world-abyss": ("loading/dungeon_abyss.jpg", (0, 0, 1, 1), 960, 4),
+    "world-shop": ("opening/OpeningBackdrop.png", (0, 0, 1, 0.62), 960, 5, 1),  # its shelves and lights, not the dogs
+    "world-wild": ("covers/FirstSpark.jpg", (0, 0.38, 1, 1), 680, 4, 0.62),  # the meadow, mountains, element lights
+    "world-abyss": ("loading/dungeon_abyss.jpg", (0, 0, 1, 1), 960, 4, 0.8),
 }
 
 AVIF_QUALITY = 55
@@ -70,11 +71,12 @@ def build(source: Path, name: str, widths: list[int], formats: tuple[str, ...], 
 
 
 def build_world(ui: Path, name: str) -> None:
-    source, (left, top, right, bottom), width, radius = WORLDS[name]
+    source, (left, top, right, bottom), width, radius, brightness = WORLDS[name]
     image = Image.open(ui / source).convert("RGB")
     w, h = image.size
     image = image.crop((round(left * w), round(top * h), round(right * w), round(bottom * h)))
-    save(resized(image, width).filter(ImageFilter.GaussianBlur(radius)), OUT / f"{name}-{width}", ("avif", "webp"))
+    image = resized(image, width).filter(ImageFilter.GaussianBlur(radius))
+    save(ImageEnhance.Brightness(image).enhance(brightness), OUT / f"{name}-{width}", ("avif", "webp"))
 
 
 def main() -> None:
