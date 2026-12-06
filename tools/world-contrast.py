@@ -5,7 +5,7 @@ Usage: python tools/world-contrast.py
 Each world's picture is laid out as a computer (1440 x 900) and a phone (390 x 844) show it: scaled to cover its layer
 (which reaches past the screen's edges, so every position the drift can take is counted), with the shade css/home.css
 puts over it (read from there). Then the copy's two lighter tones, --text-soft and --text-faint (parchment at 86% and
-72%), are measured against every pixel where copy sits, and the worst 1% is reported. On a computer the story's copy
+72%), are measured against every pixel where copy sits, and the worst pixel is reported. On a computer the story's copy
 sits in the left column (its pictures cover the right), while the set, the trailer and the footer (home) use the whole
 width; a phone's copy can be anywhere. Exits 1 if any ratio is under 4.5:1 (WCAG AA for body text).
 Needs Pillow and numpy.
@@ -78,14 +78,14 @@ def worst(world: str, screen: str, stops: list[tuple[float, float]]) -> dict[str
     ratios = {}
     for tone, share in TONES.items():
         text = luminance(share * PARCHMENT + (1 - share) * background)
-        ratios[tone] = float(np.percentile((text + 0.05) / (behind + 0.05), 1))
+        ratios[tone] = float(((text + 0.05) / (behind + 0.05)).min())
     return ratios
 
 
 def main() -> None:
     stops = shades()
     failed = False
-    print(f"{'world':<6} {'screen':<9} {'soft':>6} {'faint':>6}   (worst 1% of the pixels behind the copy)")
+    print(f"{'world':<6} {'screen':<9} {'soft':>6} {'faint':>6}   (the worst pixel behind the copy)")
     for world in WORLDS:
         for screen in SCREENS:
             ratios = worst(world, screen, stops[screen])

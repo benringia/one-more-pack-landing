@@ -26,12 +26,14 @@ FIRST_SPARK = [
 ]
 
 # The worlds behind the page past the hero (js/worlds.js): name -> (source, crop as shares of it (left, top, right,
-# bottom), width, blur radius at that width, brightness (1: as painted)). Blurred here, so no filter runs while the page
-# scrolls. The bright ones are dimmed so the copy over them stays readable (tools/world-contrast.py checks it).
+# bottom), width, blur radius at that width, brightness (1: as painted), highlights (the brightness, 0-255, above which
+# a pixel keeps a fifth of the rest, or None)). Blurred here, so no filter runs while the page scrolls. The bright ones
+# are dimmed so the copy over them stays readable (tools/world-contrast.py checks it): the shop only where its lamps
+# glow, as the rest of it is dark already.
 WORLDS = {
-    "world-shop": ("opening/OpeningBackdrop.png", (0, 0, 1, 0.62), 960, 5, 1),  # its shelves and lights, not the dogs
-    "world-wild": ("covers/FirstSpark.jpg", (0, 0.38, 1, 1), 680, 4, 0.62),  # the meadow, mountains, element lights
-    "world-abyss": ("loading/dungeon_abyss.jpg", (0, 0, 1, 1), 960, 4, 0.8),
+    "world-shop": ("opening/OpeningBackdrop.png", (0, 0, 1, 0.62), 960, 5, 1, 130),  # its shelves and lights, not the dogs
+    "world-wild": ("covers/FirstSpark.jpg", (0, 0.38, 1, 1), 680, 4, 0.62, None),  # the meadow, mountains, element lights
+    "world-abyss": ("loading/dungeon_abyss.jpg", (0, 0, 1, 1), 960, 4, 0.77, None),
 }
 
 AVIF_QUALITY = 55
@@ -70,13 +72,22 @@ def build(source: Path, name: str, widths: list[int], formats: tuple[str, ...], 
         save(resized(image, width), (out or OUT) / f"{name}-{width}", formats)
 
 
+def tamed(image: Image.Image, knee: int) -> Image.Image:
+    """The picture with its bright spots kept to a fifth of their brightness above the knee, hue and colour kept."""
+    hue, saturation, value = image.convert("HSV").split()
+    value = value.point(lambda v: v if v <= knee else round(knee + (v - knee) * 0.2))
+    return Image.merge("HSV", (hue, saturation, value)).convert("RGB")
+
+
 def build_world(ui: Path, name: str) -> None:
-    source, (left, top, right, bottom), width, radius, brightness = WORLDS[name]
+    source, (left, top, right, bottom), width, radius, brightness, highlights = WORLDS[name]
     image = Image.open(ui / source).convert("RGB")
     w, h = image.size
     image = image.crop((round(left * w), round(top * h), round(right * w), round(bottom * h)))
-    image = resized(image, width).filter(ImageFilter.GaussianBlur(radius))
-    save(ImageEnhance.Brightness(image).enhance(brightness), OUT / f"{name}-{width}", ("avif", "webp"))
+    image = ImageEnhance.Brightness(resized(image, width).filter(ImageFilter.GaussianBlur(radius))).enhance(brightness)
+    if highlights is not None:
+        image = tamed(image, highlights)
+    save(image, OUT / f"{name}-{width}", ("avif", "webp"))
 
 
 def main() -> None:
