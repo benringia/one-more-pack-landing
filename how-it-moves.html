@@ -351,11 +351,11 @@
           <li>The Wild opens in a circle from the card in the case, as the summon picture opens from the card.</li>
           <li>The Crystal Abyss pushes in from the right while the Wild moves 30% to the left, as the boss picture comes in.</li>
           <li>Home fades in over the Abyss as the set rises from 95% to 30% of the screen's height.</li>
-          <li>The changes run on the story's own timeline and the move curve, so they trail your scroll by the same 0.8&nbsp;s and settle on the same beats.</li>
+          <li>The Wild and the Abyss change on the story's own timeline and the move curve, so they trail your scroll by the same 0.8&nbsp;s and settle on the same beats.</li>
           <li>Every world drifts slowly against the page, from 5% of its height down at the top of the page to 5% up at the end.</li>
-          <li>Lamp dust floats in the shop and at home, fireflies blink in the Wild and crystal sparkles rise in the Abyss: 46, 26 and 34 of them (28, 16 and 20 on screens narrower than 720&nbsp;px), on one canvas drawn at no more than 1.5 screen pixels per CSS pixel. It stops when nothing past the hero is on screen or the tab is hidden.</li>
-          <li>The three pictures come from the game, blurred and dimmed before they're saved, so no filter runs while you scroll. Each is under 24&nbsp;KB, and they load at your first scroll, so they never hold up the first screen.</li>
-          <li>With a shade over every world and the brightest pictures dimmed, the words keep a contrast of at least 4.5:1, checked by a script for each world on a computer and a phone.</li>
+          <li>Lamp dust floats in the shop and at home, fireflies blink in the Wild and crystal sparkles rise in the Abyss: 46, 26 and 34 of them (28, 16 and 20 on screens narrower than 720&nbsp;px), on one canvas drawn at no more than 1.5 screen pixels per CSS pixel. It runs only while the story, the set, the trailer or the footer is on screen, with the tab showing.</li>
+          <li>The three pictures come from the game, blurred before they're saved so no filter runs while you scroll, their brightest spots dimmed. Each is under 24&nbsp;KB. They load at your first scroll, with the code that runs the worlds, so neither holds up the first screen.</li>
+          <li>With a shade over every world and the brightest spots dimmed, the words keep a contrast of at least 4.5:1 against every pixel behind them, checked by a script for each world on a computer and a phone.</li>
         </ul>
         <p>On screens too short for the story to hold still, the worlds fade from part to part in 0.5&nbsp;s.</p>
       </div>
@@ -389,7 +389,7 @@
       <h2 id="rules-title">The rules</h2>
       <div class="topic__body">
         <ul class="facts">
-          <li>Only transform and opacity animate, so the browser never has to lay the page out again mid-move. Blur stays on small things for short moments, and the story's summon is the one clip-path.</li>
+          <li>Only transform and opacity animate, so the browser never has to lay the page out again mid-move. Blur stays on small things for short moments, and the two clip-paths both open from the story's card: the summon picture and the Wild behind it.</li>
           <li>One foil shimmer and one rolling counter on the whole page: effects stay special by being rare.</li>
           <li>No more than three flashes a second.</li>
           <li>Times sit on a half-second beat: 0.5&nbsp;s for most moves, 0.15&nbsp;s for a label, 1&nbsp;s for the big reveals.</li>
@@ -456,7 +456,7 @@
       <h2 id="tools-title">Tools</h2>
       <div class="topic__body">
         <p>GSAP 3.15: ScrollTrigger for the story's pin and scrub, SplitText for lines, words and characters, Flip for the set and CustomEase for the four curves. The rest is plain HTML, CSS and JavaScript modules, with no framework and no build step. A Content Security Policy lets the pages run only their own files and one small inline script.</p>
-        <p>The parts that are pure logic (the pack's odds, the prices, the counter's plan, the tilt, the Motion switch, the page change's direction) have unit tests in Node, and every section was checked in a real browser with Playwright: desktop and phone sizes, with motion and without.</p>
+        <p>The parts that are pure logic (the pack's odds, the prices, the counter's plan, the tilt, the Motion switch, the page change's direction, the worlds' changes and how the floating things move) have unit tests in Node, and every section was checked in a real browser with Playwright: desktop and phone sizes, with motion and without.</p>
       </div>
     </section>
   </main>

@@ -182,6 +182,23 @@ test('the worlds section says where the background goes and what reduced motion 
   assert.match(text(html.match(/<section\b[^>]*\bid="less-motion"[^>]*>([\s\S]*?)<\/section>/)[1]), /worlds/i);
 });
 
+// What the page says about the worlds is what the code does (a hiring reader checks one against the other)
+test("the case page's lines about the worlds match the code", () => {
+  const section = (id) => text(html.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)<\\/section>`))[1]);
+  const facts = (id) => section(id).split(/(?<=\.) /);
+  const worlds = facts('worlds');
+  // only the Wild and the Abyss run on the story's timeline; home follows the set itself (worlds.js)
+  assert.match(worlds.find((line) => line.includes('0.8 s')) ?? '', /the Wild and the Abyss/i);
+  // the canvas runs while the parts past the hero it watches are on screen (worlds.js observes them), not otherwise
+  assert.ok(!section('worlds').includes('nothing past the hero'), 'the motes stop on a computer only once the story is gone');
+  // the worlds' code waits for the first scroll with their pictures (main.js imports it then)
+  assert.match(worlds.find((line) => line.includes('first scroll')) ?? '', /code/);
+  // the Wild's circle is a clip-path too
+  assert.match(facts('rules').find((line) => line.includes('clip-path')) ?? '', /Wild/);
+  // the worlds' rules and the floating things' motion are pure modules with their own tests
+  assert.match(section('tools'), /worlds/);
+});
+
 // Numbers mean nothing without how they were taken: the section gives both, and says where the page falls short
 test('the Speed section gives the measured numbers and how they were measured', () => {
   const section = html.match(/<section\b[^>]*\bid="speed"[^>]*>([\s\S]*?)<\/section>/);
