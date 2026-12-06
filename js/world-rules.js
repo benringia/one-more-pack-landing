@@ -13,11 +13,16 @@ export function through(value, [from, to]) {
   return (value - from) / (to - from);
 }
 
+// The story rests on each beat to the nearest whole scroll pixel, so a change can stop a hair short of its end: past
+// this share it has ended (eased, what is left there is a few millionths: nobody sees it close)
+const WHOLE = 0.99;
+const ended = (share) => (share >= WHOLE ? 1 : share);
+
 // timing: the story's own (see story.js), its progress as played and where its two changes run, as shares of it.
 // home: how far home has come in (homeShare). Each change is linear here; the page eases it.
 export const changes = ({ progress, summon, bosses }, home) => ({
-  wild: through(progress, summon),
-  abyss: through(progress, bosses),
+  wild: ended(through(progress, summon)),
+  abyss: ended(through(progress, bosses)),
   home,
 });
 

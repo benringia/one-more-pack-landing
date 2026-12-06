@@ -42,6 +42,14 @@ test('at each beat the story rests on, every change is whole: the world never re
   assert.deepEqual(at(1), { wild: 1, abyss: 1, home: 0 });
 });
 
+test('a beat the snap lands a pixel or two short of still counts as whole', () => {
+  // the pin is 2700 px long on a 900 px high screen: scroll positions are whole pixels
+  const short = (progress) => changes({ ...timing, progress }, 0);
+  assert.deepEqual(short(0.659 - 2 / 2700), { wild: 1, abyss: 0, home: 0 });
+  assert.deepEqual(short(0.908 - 2 / 2700), { wild: 1, abyss: 1, home: 0 });
+  assert.ok(short(0.85).abyss < 1);
+});
+
 test('before the summon only the shop shows', () => {
   assert.deepEqual(layersAt({ wild: 0, abyss: 0, home: 0 }), {
     shop: { opacity: 1 },

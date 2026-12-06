@@ -8,6 +8,7 @@ import { initStory } from './story.js';
 import { initSet } from './set.js';
 import { initVideo } from './video.js';
 import { initFooter } from './footer.js';
+import { initWorlds } from './worlds.js';
 
 // ScrollTrigger measures where everything sits when it refreshes. The hero grows and shrinks as the pull comes and
 // goes, and the set as it is filtered, moving everything below them, so it measures again once their heights settle
@@ -27,6 +28,7 @@ function refreshWhenResized(el, whenSettled = (job) => job()) {
 
 if (ready) {
   let hero = null;
+  let story = null;
   inTurn([
     () => {
       initMotionSwitch(document.querySelector('.motion-switch'));
@@ -35,9 +37,11 @@ if (ready) {
       hero = opening ? initOpening(opening, { forcedHit: new URLSearchParams(location.search).get('pull') }) : null;
     },
     () => {
-      const story = document.querySelector('.story');
+      const section = document.querySelector('.story');
       // The story's card is the one you pulled last (Solarion until then)
-      if (story) initStory(story, { getHit: () => hero?.currentHit() ?? null, whenSettled: hero?.whenSettled });
+      if (section) {
+        story = initStory(section, { getHit: () => hero?.currentHit() ?? null, whenSettled: hero?.whenSettled });
+      }
       const set = document.querySelector('.set');
       if (set) initSet(set);
       refreshWhenResized(document.querySelector('.hero'), hero?.whenSettled);
@@ -48,6 +52,8 @@ if (ready) {
       if (watch) initVideo(watch);
       const footer = document.querySelector('.site-footer');
       if (footer) initFooter(footer);
+      // the game's places behind the page past the hero, following the story
+      initWorlds({ story: story ?? { timing: () => null } });
     },
   ]);
 }

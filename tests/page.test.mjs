@@ -217,3 +217,26 @@ test("Pish's trot is one decorative picture of twelve frames", () => {
   assert.equal(attr(img, 'src'), 'img/pish-trot.webp');
   assert.deepEqual([attr(img, 'width'), attr(img, 'height')], ['512', '384']);
 });
+
+test('the worlds sit behind the page: fixed, under everything, never catching a tap', () => {
+  const css = readFileSync(join(root, 'css/home.css'), 'utf8');
+  const rule = css.match(/\.worlds \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /position: fixed;/);
+  assert.match(rule, /z-index: -1;/);
+  assert.match(rule, /pointer-events: none;/);
+});
+
+test("a world's picture fills its layer, whatever the screen's shape (the picture element is a block in base.css)", () => {
+  const css = readFileSync(join(root, 'css/home.css'), 'utf8');
+  const rule = css.match(/\.worlds__layer picture,\s*\.worlds__layer img \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /width: 100%;/);
+  assert.match(rule, /height: 100%;/);
+});
+
+test('the hero melts into the worlds instead of ending on a flat band', () => {
+  const css = readFileSync(join(root, 'css/home.css'), 'utf8');
+  // the shop picture fades out before the two dogs at its bottom corners show, under the copy
+  assert.match(css, /\.has-worlds \.hero__backdrop \{\s*mask-image: linear-gradient\(180deg, #000 50%, transparent 76%\);/);
+  // its shade fades out with it, or the shade's own bottom edge draws a line across the page
+  assert.match(css, /\.has-worlds \.hero__shade \{[^}]*mask-image: linear-gradient\(180deg, #000 62%, transparent\);/);
+});

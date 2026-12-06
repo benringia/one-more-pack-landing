@@ -51,7 +51,7 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
 
   let sale = saleOf(getHit());
   let pending = null; // a pull not shown yet: it waits for the opening to settle, and for the story to be below the viewport
-  let pinned = null; // while pinned: { progress(), rebuild() }
+  let pinned = null; // while pinned: { progress(), timing(), rebuild() }
 
   // Puts a sale in the page: the card in the case, its price, and the cash after it sold
   function show({ pull: { card, foil }, price, cashTo }) {
@@ -138,6 +138,12 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
     let built = build(pinTrigger, fill);
     pinned = {
       progress: () => built.trigger()?.progress ?? 0,
+      // the timeline as played (its lag behind the scroll included) and where its two changes run, as shares of it:
+      // the worlds behind the page follow it (worlds.js)
+      timing() {
+        const trigger = built.trigger();
+        return trigger ? { progress: trigger.animation.progress(), ...built.windows } : null;
+      },
       rebuild() {
         built.revert();
         show(sale);
@@ -281,6 +287,7 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
   function build(pinTrigger, fill) {
     let trigger = null;
     let points = [];
+    let windows = null;
     const context = gsap.context(() => {
       const twin = makeTwin();
       const roll = makeRoll();
@@ -374,6 +381,7 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
       );
 
       points = [sold / end, summoned / end, bossed / end];
+      windows = { summon: [summonGo / end, summoned / end], bosses: [bossesGo / end, bossed / end] };
       trigger = ScrollTrigger.create({
         animation: tl,
         start: () => pinTrigger.start,
@@ -398,8 +406,8 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
         gsap.set([pish, sheet], { clearProps: 'transform' });
       };
     });
-    // points: where each beat rests in the scrub, 0 to 1
-    return { trigger: () => trigger, points, revert: () => context.revert() };
+    // points: where each beat rests in the scrub, 0 to 1; windows: where the summon and bosses changes run
+    return { trigger: () => trigger, points, windows, revert: () => context.revert() };
   }
 
   whenMotion(() => {
@@ -407,4 +415,7 @@ export function initStory(section, { getHit = () => null, whenSettled = (job) =>
     sizes.add(PINNABLE, pin);
     return () => sizes.revert();
   });
+
+  // Pinned, the story's timing (see pin); null while it's stacked
+  return { timing: () => pinned?.timing() ?? null };
 }
