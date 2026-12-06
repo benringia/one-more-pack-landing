@@ -236,7 +236,15 @@ test("a world's picture fills its layer, whatever the screen's shape (the pictur
 test('the hero melts into the worlds instead of ending on a flat band', () => {
   const css = readFileSync(join(root, 'css/home.css'), 'utf8');
   // the shop picture fades out before the two dogs at its bottom corners show, under the copy
-  assert.match(css, /\.has-worlds \.hero__backdrop \{\s*mask-image: linear-gradient\(180deg, #000 50%, transparent 76%\);/);
+  assert.match(css, /\.js \.hero__backdrop \{\s*mask-image: linear-gradient\(180deg, #000 50%, transparent 76%\);/);
   // its shade fades out with it, or the shade's own bottom edge draws a line across the page
-  assert.match(css, /\.has-worlds \.hero__shade \{[^}]*mask-image: linear-gradient\(180deg, #000 62%, transparent\);/);
+  assert.match(css, /\.js \.hero__shade \{[^}]*mask-image: linear-gradient\(180deg, #000 62%, transparent\);/);
+});
+
+// The head script sets .js before the first paint; worlds.js adds .has-worlds only once the page's modules have run.
+// A hero rule keyed on that would restyle the first screen a second or two after it shows on a slow phone.
+test('the first screen looks the same from its first frame: no hero rule waits for the worlds', () => {
+  const css = readFileSync(join(root, 'css/home.css'), 'utf8');
+  const late = [...css.matchAll(/([^{}]*\.has-worlds[^{]*)\{/g)].map((m) => m[1].trim()).filter((s) => /\.hero/.test(s));
+  assert.deepEqual(late, []);
 });
