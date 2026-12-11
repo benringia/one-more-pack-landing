@@ -13,3 +13,12 @@ export function tiltFor({ x, y, width, height }, max = 8) {
     rotationY: clamp((2 * x) / width - 1) * max,
   };
 }
+
+const half = (value) => Math.max(-50, Math.min(50, value));
+
+// Where a glare as big as the face sits (GSAP xPercent / yPercent) to keep its bright middle under a pointer at (x, y):
+// 0 in the middle, 50 at an edge. Past the edges it stays at the edge; a box with no size keeps it in the middle.
+export function glareFor({ x, y, width, height }) {
+  if (!(width > 0 && height > 0)) return { xPercent: 0, yPercent: 0 };
+  return { xPercent: half((x / width - 0.5) * 100), yPercent: half((y / height - 0.5) * 100) };
+}

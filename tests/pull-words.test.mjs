@@ -29,3 +29,22 @@ test('every card reads with the right article', () => {
     assert.match(resultLine({ card, foil: false, slot: 5 }), card.rarity === 'Epic' ? / an Epic\./ : / a [A-Z]/);
   }
 });
+
+// The close-up of a pulled card (inspect.js): what it is, its number in the set and what it sells for in the game
+import { cardFacts } from '../js/pull-words.js';
+
+test("a close-up names the card's rarity and element by the names players read, and its number", () => {
+  assert.deepEqual(cardFacts(pull('Solarion')), {
+    name: 'Solarion',
+    facts: 'A Legendary Fire card, number 29 of 37.',
+    worth: 'Sells for $90.00 in the game.',
+  });
+  assert.equal(cardFacts(pull('Infernox')).facts, 'An Epic Fire card, number 25 of 37.');
+  assert.equal(cardFacts(pull('Duskstalker')).facts, 'A Very Rare Dark card, number 35 of 37.');
+});
+
+test('a foil close-up says so, and sells for 3x', () => {
+  const { name, worth } = cardFacts(pull('Zappit', true));
+  assert.equal(name, 'Foil Zappit');
+  assert.equal(worth, 'Foil: sells for $0.60 in the game.');
+});
