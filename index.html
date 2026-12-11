@@ -64,6 +64,12 @@
   <link rel="modulepreload" href="js/settle.js">
   <link rel="modulepreload" href="js/tilt.js">
   <link rel="modulepreload" href="js/tilt-math.js">
+  <link rel="modulepreload" href="js/sparks-math.js">
+  <link rel="modulepreload" href="js/pack-feel.js">
+  <link rel="modulepreload" href="js/collection.js">
+  <link rel="modulepreload" href="js/tally.js">
+  <link rel="modulepreload" href="js/inspect.js">
+  <link rel="modulepreload" href="js/spin-math.js">
   <link rel="modulepreload" href="js/story.js">
   <link rel="modulepreload" href="js/sale.js">
   <link rel="modulepreload" href="js/story-place.js">
@@ -147,23 +153,29 @@
           <p class="opening__hint" id="rip-hint">Your first pack is a gift from Pish: its last card is Very Rare or better. Drag the strip across to open it.</p>
 
           <div class="pack">
-            <div class="pack__body" role="img" aria-label="A sealed First Spark booster pack of five cards">
-              <picture>
-                <source type="image/avif" srcset="img/pack-art-300.avif 300w, img/pack-art-600.avif 600w" sizes="(min-width: 60rem) 16rem, 11rem">
-                <img src="img/pack-art-300.webp" srcset="img/pack-art-300.webp 300w, img/pack-art-600.webp 600w" sizes="(min-width: 60rem) 16rem, 11rem" alt="" width="300" height="447" decoding="async" fetchpriority="high">
-              </picture>
-              <span class="pack__title">First<br>Spark</span>
-              <span class="pack__ribbon">Booster pack</span>
-              <span class="pack__count">5 cards</span>
-              <span class="pack__sheen"></span>
-              <span class="pack__glow"></span>
+            <!-- pack-feel.js floats the pack (.pack__float) and leans it toward a mouse (.pack__turn) -->
+            <div class="pack__float">
+              <div class="pack__turn">
+                <div class="pack__body" role="img" aria-label="A sealed First Spark booster pack of five cards">
+                  <picture>
+                    <source type="image/avif" srcset="img/pack-art-300.avif 300w, img/pack-art-600.avif 600w" sizes="(min-width: 60rem) 16rem, 11rem">
+                    <img src="img/pack-art-300.webp" srcset="img/pack-art-300.webp 300w, img/pack-art-600.webp 600w" sizes="(min-width: 60rem) 16rem, 11rem" alt="" width="300" height="447" decoding="async" fetchpriority="high">
+                  </picture>
+                  <span class="pack__title">First<br>Spark</span>
+                  <span class="pack__ribbon">Booster pack</span>
+                  <span class="pack__count">5 cards</span>
+                  <span class="pack__sheen"></span>
+                  <span class="pack__glare"></span>
+                  <span class="pack__glow"></span>
+                </div>
+                <span class="pack__crimp pack__crimp--bottom"></span>
+                <div class="pack__top">
+                  <span class="pack__crimp"></span>
+                  <span class="pack__tab"></span>
+                </div>
+                <button class="pack__strip" type="button" aria-describedby="rip-hint" hidden><span class="visually-hidden">Open the pack</span></button>
+              </div>
             </div>
-            <span class="pack__crimp pack__crimp--bottom"></span>
-            <div class="pack__top">
-              <span class="pack__crimp"></span>
-              <span class="pack__tab"></span>
-            </div>
-            <button class="pack__strip" type="button" aria-describedby="rip-hint" hidden><span class="visually-hidden">Open the pack</span></button>
           </div>
 
           <!-- The five cards; opening.js puts each pull's card in. Their pictures wait (lazy, in a row hidden until a pack
@@ -227,8 +239,45 @@
           </ol>
           <p class="pull__result" aria-live="polite"></p>
           <button class="opening__again pill" type="button" hidden>Open one more</button>
+
+          <!-- The visitor's collection (collection.js fills it in): a slot for each of the 37 cards, lit once found -->
+          <div class="tally">
+            <div class="tally__bar" aria-hidden="true"></div>
+            <p class="tally__words"><span class="tally__found"></span> <span class="tally__packs"></span> <span class="tally__best"></span></p>
+          </div>
         </div>
       </div>
+
+      <!-- A pulled card up close (inspect.js): it flies out of the row, spins when dragged and turns over -->
+      <dialog class="inspect" aria-labelledby="inspect-name" aria-describedby="inspect-facts">
+        <div class="inspect__dim"></div>
+        <div class="inspect__panel">
+          <div class="inspect__stage">
+            <div class="inspect__card card" data-rarity="common">
+              <div class="inspect__spin card__inner">
+                <div class="card__face face">
+                  <img class="face__art" src="img/card-back-240.webp" sizes="(min-width: 60rem) 19rem, 68vw" alt="" width="240" height="358" loading="lazy" decoding="async">
+                  <p class="face__name"></p>
+                  <span class="card__glare"></span>
+                </div>
+                <div class="card__back">
+                  <img src="img/card-back-240.webp" srcset="img/card-back-240.webp 240w, img/card-back-480.webp 480w" sizes="(min-width: 60rem) 19rem, 68vw" alt="" width="240" height="343" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="inspect__words">
+            <h2 class="inspect__name" id="inspect-name"></h2>
+            <p class="inspect__facts" id="inspect-facts"></p>
+            <p class="inspect__worth"></p>
+            <p class="inspect__how"></p>
+            <div class="inspect__buttons">
+              <button class="inspect__turn pill" type="button">Turn it over</button>
+              <button class="inspect__close pill" type="button">Back to the pack</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </section>
 
     <section class="story">

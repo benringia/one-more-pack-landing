@@ -191,6 +191,11 @@
                 <span class="tween__when">2.86 to 3.36&nbsp;s, <span class="tween__ease">out</span></span>
                 <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="2.86" y="1" width="0.5" height="1"/></svg>
               </li>
+              <li class="tween" data-start="2.86" data-end="4.08" data-ease="out">
+                <span class="tween__name">Sparks burst from behind it in its colour, Very Rare and up</span>
+                <span class="tween__when">2.86 to 4.08&nbsp;s, <span class="tween__ease">out</span></span>
+                <svg class="tween__bar" viewBox="0 0 5.2 3" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="2.86" y="1" width="1.22" height="1"/></svg>
+              </li>
               <li class="tween" data-start="3.2" data-end="3.75" data-ease="out">
                 <span class="tween__name">The result line and Open one more come in</span>
                 <span class="tween__when">3.2 to 3.75&nbsp;s, <span class="tween__ease">out</span></span>
@@ -213,7 +218,11 @@
         </figure>
 
         <p>Before any of that, the strip follows your finger or mouse, lifting up to 14&nbsp;degrees and catching up in 0.2&nbsp;s. Past 55% of the pack's width, or with a flick faster than 0.6&nbsp;px a millisecond, it tears; anything less springs back in 0.4&nbsp;s. Until you reach for it, the strip lifts a little three times, 3.5&nbsp;s apart, then waits.</p>
-        <p>Once the cards are down, each one tilts toward your mouse. Open one more fades the row out in 0.2&nbsp;s and brings the next pack up from 40&nbsp;px below in 0.5&nbsp;s.</p>
+        <p>The sealed pack is a toy too. It floats over the counter, 6&nbsp;px up and back in 2.4&nbsp;s each way, its shadow shrinking as it rises. With a mouse it leans toward the pointer, up to 14&nbsp;degrees, and lifts 8&nbsp;px toward you, while a glare on its foil stays under the pointer and the printed shine slides the other way. A press on the strip squashes it a little and it springs back when you let go; tap the pack itself and it rattles for 0.55&nbsp;s like a pack of cards, its tab wiggling toward the strip.</p>
+        <p>Sparks come only with a good hit: 10 for a Very Rare, 16 for an Epic, 26 for a Legendary, and half as many again, in rainbow colours, for a foil. Each one flies out along its own line, slowing and sinking a little, then shrinks away.</p>
+        <p>Once the cards are down, each one tilts toward your mouse, a glare in its rarity's colour following the pointer across its face. A card you haven't found before wears a New tag. Open one more fades the row out in 0.2&nbsp;s and brings the next pack up from 40&nbsp;px below in 0.5&nbsp;s.</p>
+        <p>Click or tap a card, or press it with the keyboard, and it flies out of the row to the middle of the screen in 0.7&nbsp;s, turning once round on the way. Drag it and it spins with you, 0.6&nbsp;degrees a pixel; let go and it carries on for a third of a second of its speed, never more than two turns, and lands face up or face down, whichever is nearer. A tap or Turn it over turns it in 0.7&nbsp;s with the hit card's ramp; Escape sends it home in 0.5&nbsp;s, face up again.</p>
+        <p>Under the cards, the collection keeps a slot for each of the set's 37 cards. A card found for the first time lights its slot in its rarity's colour, popping up in 0.5&nbsp;s, 60&nbsp;ms apart, once the cards are down, so the count never gives the hit card away early. The browser keeps it between visits.</p>
       </div>
     </section>
 
@@ -390,7 +399,7 @@
       <div class="topic__body">
         <ul class="facts">
           <li>Only transform and opacity animate, so the browser never has to lay the page out again mid-move. Blur stays on small things for short moments, and the two clip-paths both open from the story's card: the summon picture and the Wild behind it.</li>
-          <li>One foil shimmer and one rolling counter on the whole page: effects stay special by being rare.</li>
+          <li>One foil shimmer and one rolling counter on the whole page, and sparks only for a Very Rare or better: effects stay special by being rare. The light that follows your mouse plays only while you move it.</li>
           <li>No more than three flashes a second.</li>
           <li>Times sit on a half-second beat: 0.5&nbsp;s for most moves, 0.15&nbsp;s for a label, 1&nbsp;s for the big reveals.</li>
           <li>CSS holds every end state, and scripts animate from a start state back to it, so if a script never runs everything is simply there.</li>
@@ -407,7 +416,7 @@
           <li>Dragging the strip opens the pack without scrolling the page, and a swipe anywhere else still scrolls: only the strip turns the browser's touch scrolling off.</li>
           <li>The pack sits under the headline. The cards need more room than the pack, so the stage grows the moment you tear it, never later, and nothing moves while you read.</li>
           <li>The story holds still for 2.2 screens instead of 3, and its pictures are cut to 4:3 so they fill the screen.</li>
-          <li>Cards don't tilt: a finger has no hover.</li>
+          <li>Cards and the pack don't lean toward a finger, which has no hover, but a card up close spins under it, and a tapped pack still rattles.</li>
         </ul>
       </div>
     </section>
@@ -415,7 +424,7 @@
     <section class="topic" id="less-motion" aria-labelledby="less-motion-title">
       <h2 id="less-motion-title">Less motion</h2>
       <div class="topic__body">
-        <p>If your system asks for less motion, or you turn on Reduce motion at the top of the page (it remembers), nothing slides, flips or turns: things fade in over 0.3&nbsp;s instead. The pack still opens, its cards fading in face up. The story stays stacked beside its pictures, the trailer waits for you to press play, cards don't tilt and the page change is off. The worlds still change behind the page, by a 0.5&nbsp;s fade, with no drift and nothing floating.</p>
+        <p>If your system asks for less motion, or you turn on Reduce motion at the top of the page (it remembers), nothing slides, flips or turns: things fade in over 0.3&nbsp;s instead. The pack still opens, its cards fading in face up, with no sparks, and the sealed pack holds still. A card up close fades in, doesn't spin, and turns over by a fade. The story stays stacked beside its pictures, the trailer waits for you to press play, cards don't tilt and the page change is off. The worlds still change behind the page, by a 0.5&nbsp;s fade, with no drift and nothing floating.</p>
         <p>The switch works the other way too: when your system asks for less motion, it turns the motion back on for this site.</p>
       </div>
     </section>

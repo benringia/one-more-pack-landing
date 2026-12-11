@@ -1,6 +1,6 @@
 // Cards tilt toward the pointer and ease back flat when it leaves. Only with a mouse or trackpad (a finger has no
 // hover) and full motion.
-import { tiltFor } from './tilt-math.js';
+import { glareFor, tiltFor } from './tilt-math.js';
 import { EASE, reduced } from './motion.js';
 
 const { gsap } = window;
@@ -11,9 +11,10 @@ const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 // it leaves. The parent hears the pointer because it doesn't turn: el's edge under the pointer dips away, and el
 // alone would slip out from under it. `also` turns as one with el: elements with el's box that sit outside it (the
 // hit card's light). Its own gsap.matchMedia() checks again when the pointer kind or the motion setting changes (the
-// Motion switch reaches it through gsap.matchMediaRefresh()). Returns a function that takes the tilt away and leaves
-// them flat.
-export function addTilt(el, { max = 8, also = [] } = {}) {
+// Motion switch reaches it through gsap.matchMediaRefresh()). `glare`: an element as big as el, inside it, that
+// shows while the pointer is over and keeps its bright middle under the pointer. Returns a function that takes the
+// tilt away and leaves them flat.
+export function addTilt(el, { max = 8, also = [], glare = null } = {}) {
   const area = el.parentElement;
   const turning = [el, ...also];
   const mm = gsap.matchMedia();
@@ -34,15 +35,14 @@ export function addTilt(el, { max = 8, also = [] } = {}) {
       const follow = (event) => {
         if (event.pointerType === 'touch') return;
         if (!box) measure();
-        const turn = tiltFor(
-          { x: event.pageX - box.left, y: event.pageY - box.top, width: box.width, height: box.height },
-          max,
-        );
-        gsap.to(turning, { ...turn, transformPerspective: 1000, duration: 0.5, ease: EASE.out, overwrite: 'auto' });
+        const at = { x: event.pageX - box.left, y: event.pageY - box.top, width: box.width, height: box.height };
+        gsap.to(turning, { ...tiltFor(at, max), transformPerspective: 1000, duration: 0.5, ease: EASE.out, overwrite: 'auto' });
+        if (glare) gsap.to(glare, { ...glareFor(at), opacity: 1, duration: 0.5, ease: EASE.out, overwrite: 'auto' });
       };
       const flatten = () => {
         box = null;
         gsap.to(turning, { rotationX: 0, rotationY: 0, duration: 1, ease: EASE.out, overwrite: 'auto' });
+        if (glare) gsap.to(glare, { opacity: 0, duration: 1, ease: EASE.out, overwrite: 'auto' });
       };
       area.addEventListener('pointerenter', measure);
       area.addEventListener('pointermove', follow);
@@ -53,6 +53,10 @@ export function addTilt(el, { max = 8, also = [] } = {}) {
         area.removeEventListener('pointerleave', flatten);
         gsap.killTweensOf(turning, 'rotationX,rotationY');
         gsap.set(turning, { clearProps: 'transform' });
+        if (glare) {
+          gsap.killTweensOf(glare);
+          gsap.set(glare, { clearProps: 'transform,opacity' });
+        }
       };
     },
   );

@@ -4,6 +4,9 @@
 import { ready, initMotionSwitch } from './motion.js';
 import { inTurn } from './in-turn.js';
 import { initOpening } from './opening.js';
+import { initPackFeel } from './pack-feel.js';
+import { initCollection } from './collection.js';
+import { initInspect } from './inspect.js';
 import { initStory } from './story.js';
 import { initSet } from './set.js';
 import { initVideo } from './video.js';
@@ -50,8 +53,14 @@ if (ready) {
       const opening = document.querySelector('.opening');
       // ?pull=legendary (or common, rare, very-rare, epic) decides the first pack's hit card: for showing the page off
       hero = opening ? initOpening(opening, { forcedHit: new URLSearchParams(location.search).get('pull') }) : null;
+      if (opening) {
+        initPackFeel(opening);
+        initCollection(opening);
+      }
     },
     () => {
+      const opening = document.querySelector('.opening');
+      if (opening) initInspect(opening);
       const section = document.querySelector('.story');
       // The story's card is the one you pulled last (Solarion until then)
       if (section) {

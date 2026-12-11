@@ -7,6 +7,7 @@ import { rollPack } from './odds.js';
 import { resultLine } from './pull-words.js';
 import { EASE, onMotionChange, reduced, swapText, textIn, whenMotion } from './motion.js';
 import { createSettle } from './settle.js';
+import { sparkBurst } from './sparks-math.js';
 import { addTilt } from './tilt.js';
 
 const { gsap } = window;
@@ -70,6 +71,8 @@ export function initOpening(root, { forcedHit = null } = {}) {
   const shine = span('card__shine');
   hitCard.prepend(light);
   hitFace.append(shine);
+  // The light on each face that follows a mouse over it
+  const glares = faces.map((face) => face.appendChild(span('card__glare')));
 
   const forced = rarityFromKey(forcedHit);
   let pulls = null; // the sealed pack's cards: rolled when it is sealed, like a real pack
@@ -92,7 +95,7 @@ export function initOpening(root, { forcedHit = null } = {}) {
     // The flips are over: their leftover perspective would add to the tilt's
     gsap.set(inners, { clearProps: 'transform' });
     // The hit card's light turns with its face, so its glow keeps to the card's edges
-    const stops = faces.map((face) => addTilt(face, face === hitFace ? { also: [light] } : undefined));
+    const stops = faces.map((face, i) => addTilt(face, { also: face === hitFace ? [light] : [], glare: glares[i] }));
     untilt = () => stops.forEach((stop) => stop());
   };
 
@@ -135,7 +138,39 @@ export function initOpening(root, { forcedHit = null } = {}) {
     });
     // The light's transform is the tilt's (it may be turned by now)
     gsap.set(light, { clearProps: 'opacity' });
+    hitCard.querySelector('.card__sparks')?.remove();
     settled.settle();
+  };
+
+  // Sparks burst out of the hit card as it turns over, in its rarity colour: Very Rare and up, more the rarer (and a
+  // foil's in its rainbow). Each flies out, slowing and sinking a little, then shrinks away.
+  const addSparks = (tl, at) => {
+    const burst = sparkBurst(hit.card.rarity, Math.random, { foil: hit.foil });
+    if (burst.length === 0) return;
+    const box = span('card__sparks');
+    box.setAttribute('aria-hidden', 'true');
+    const reach = hitCard.offsetWidth * 1.35;
+    for (const { angle, distance, size, delay, duration, fall } of burst) {
+      const spark = box.appendChild(span('card__spark'));
+      const rad = (angle * Math.PI) / 180;
+      // a streak along its flight, its bright head leading
+      gsap.set(spark, { width: size * 4, height: size * 0.7, xPercent: -50, yPercent: -50, rotation: angle, opacity: 0 });
+      tl.fromTo(
+        spark,
+        { x: 0, y: 0 },
+        {
+          x: Math.cos(rad) * distance * reach,
+          y: (Math.sin(rad) * distance + fall) * reach,
+          duration,
+          ease: EASE.out,
+          immediateRender: false,
+        },
+        `${at}+=${delay}`,
+      )
+        .set(spark, { opacity: 1 }, `${at}+=${delay}`)
+        .to(spark, { opacity: 0, scale: 0.2, duration: duration * 0.6, ease: 'power1.in' }, `${at}+=${delay + duration * 0.4}`);
+    }
+    hitCard.append(box);
   };
 
   const showResult = () => {
@@ -250,6 +285,7 @@ export function initOpening(root, { forcedHit = null } = {}) {
       .call(showResult, null, 'flip+=0.7')
       .to(wash, { opacity: tintLevel, duration: 1.5, ease: 'sine.inOut' }, 'light+=0.5')
       .to(light, { opacity: lightLevel, duration: 1.5, ease: 'sine.inOut' }, 'light+=0.5');
+    addSparks(tl, 'light');
     if (shines) {
       tl.fromTo(shine, { xPercent: -100, opacity: 1 }, { xPercent: 100, duration: 2, ease: 'none' }, 'flip+=0.7');
     }

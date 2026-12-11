@@ -134,8 +134,9 @@
     "hint"
     "stage"
     "result"
-    "again";
-  grid-template-rows: auto auto auto auto;
+    "again"
+    "tally";
+  grid-template-rows: auto auto auto auto auto;
   justify-items: center;
   align-content: center;
   width: 100%;
@@ -222,7 +223,7 @@
 }
 
 .opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) {
-  grid-template-rows: auto auto auto 3.75rem;
+  grid-template-rows: auto auto auto 3.75rem auto;
 }
 
 .opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) .pull__result {
@@ -264,13 +265,83 @@
 
 @media (min-width: 60rem) {
   .opening {
-    grid-template-rows: auto auto auto 3.75rem;
+    grid-template-rows: auto auto auto 3.75rem auto;
   }
 
   .pull__result {
     min-height: 2.7em;
     margin-top: 1rem;
   }
+}
+
+/* ---------- The collection: a slot for each card in the set, lit once found, and the count ----------
+   Phones show it with the cards (it takes its space as the pack tears, with them); computers keep its space all
+   along, so a returning visitor sees what they found last time. */
+
+.tally {
+  grid-area: tally;
+  display: none;
+  width: min(100%, 24rem);
+  margin-top: 0.75rem;
+  visibility: hidden;
+}
+
+.opening:is([data-state="opening"], [data-state="revealed"], [data-state="again"]) .tally {
+  display: block;
+}
+
+@media (min-width: 60rem) {
+  .tally {
+    display: block;
+  }
+}
+
+.no-js .tally {
+  display: none;
+}
+
+.tally[data-ready] {
+  visibility: visible;
+}
+
+.tally__bar {
+  display: grid;
+  grid-template-columns: repeat(37, minmax(0, 1fr));
+  gap: 2px;
+  height: 0.5rem;
+}
+
+.tally__slot {
+  border-radius: 2px;
+  background: rgb(255 244 222 / 0.16);
+  transform-origin: 50% 100%;
+}
+
+.tally__slot[data-rarity] {
+  background: var(--rarity);
+  box-shadow: 0 0 0.35rem color-mix(in srgb, var(--rarity) 55%, transparent);
+}
+
+/* two lines' room, so a longer best pull never moves what's below */
+.tally__words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: start;
+  gap: 0.1rem 0.9rem;
+  min-height: 2lh;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+  /* the same halo as the hint: it sits on the lit shop */
+  text-shadow: 0 0 0.15em var(--night-deep), 0 0 0.4em rgb(19 14 48 / 0.9), 0 0 0.9em rgb(19 14 48 / 0.7);
+}
+
+.tally__found {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
 }
 
 /* ---------- The pack on the counter (its look is in base.css) ---------- */
@@ -299,6 +370,11 @@
 
 .opening[data-state="tearing"] .pack__strip {
   cursor: grabbing;
+}
+
+/* pack-feel.js floats and leans the sealed pack: its two wrappers are ready for it */
+.opening:is([data-state="sealed"], [data-state="tearing"]) :is(.pack__float, .pack__turn) {
+  will-change: transform;
 }
 
 /* On the pack's foil the lamp ring alone fades in places: a dark band either side of it (the shadow, under the ring)
@@ -430,6 +506,80 @@
   pointer-events: none;
 }
 
+/* The light on a face that follows a mouse over it (tilt.js), tinted by the card's rarity; a foil's shows its rainbow */
+.card__glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rarity) 30%, rgb(255 255 255 / 0.65)), transparent 55%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-foil] .card__glare {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.55), transparent 45%),
+    var(--foil);
+  mix-blend-mode: soft-light;
+}
+
+/* The sparks that burst from behind the hit card as it turns over (opening.js) */
+.card__sparks {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.card__spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--rarity) 45%, white);
+  box-shadow: 0 0 0.5rem 0.1rem color-mix(in srgb, var(--rarity) 70%, transparent);
+}
+
+[data-foil] .card__spark:nth-child(4n + 1) { --rarity: #ff78c8; }
+[data-foil] .card__spark:nth-child(4n + 2) { --rarity: #82ffa0; }
+[data-foil] .card__spark:nth-child(4n + 3) { --rarity: #6edcff; }
+
+/* A card seen for the first time (collection.js) */
+.card__new {
+  position: absolute;
+  top: 6cqi;
+  left: 6cqi;
+  padding: 1.5cqi 4.5cqi 2cqi;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: max(0.625rem, 9cqi);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--plum);
+  background: var(--lamp);
+  box-shadow: 0 0.15rem 0.5rem rgb(8 4 24 / 0.45);
+}
+
+/* Each card in the row opens up close once the cards are down (inspect.js); the button is for the keyboard */
+.pull--lookable > .card {
+  cursor: zoom-in;
+}
+
+.card__look {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7% / 5%;
+  background: transparent;
+  cursor: inherit;
+}
+
+.card__look:focus-visible {
+  outline-offset: 5px;
+}
+
 .card__inner {
   position: relative;
   transform-style: preserve-3d;
@@ -454,6 +604,130 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* ---------- A pulled card up close (inspect.js): a modal dialog over the whole screen ---------- */
+
+.inspect {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  /* the page behind holds still: no panning here (a pinch still zooms), and inspect.js stops the wheel */
+  touch-action: pinch-zoom;
+  overscroll-behavior: none;
+}
+
+.inspect::backdrop {
+  background: transparent;
+}
+
+/* a tap on the dim sends the card home: the panel lets taps through except on the card and the words */
+.inspect__dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgb(26 19 64 / 0.84), rgb(13 9 32 / 0.96));
+}
+
+.inspect__panel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 100%;
+  padding: 1rem var(--gutter);
+  pointer-events: none;
+}
+
+.inspect__stage,
+.inspect__words {
+  pointer-events: auto;
+}
+
+/* the card turns in 3D as it's dragged, and the drag never scrolls */
+.inspect__stage {
+  padding: 1rem;
+  touch-action: none;
+  cursor: grab;
+}
+
+.inspect__stage:active {
+  cursor: grabbing;
+}
+
+.inspect__card {
+  width: min(68vw, 19rem, calc((100svh - 18rem) * 0.7));
+  isolation: isolate;
+}
+
+/* its rarity's light round both sides */
+.inspect__card :is(.card__face, .card__back) {
+  box-shadow:
+    0 0 1.5rem 0.25rem color-mix(in srgb, var(--rarity) 60%, transparent),
+    0 1.5rem 3rem rgb(8 4 24 / 0.6);
+}
+
+.inspect__words {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  max-width: 30rem;
+  text-align: center;
+}
+
+.inspect__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.inspect__worth {
+  color: var(--lamp);
+}
+
+.inspect__how {
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+.inspect__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+/* a phone on its side: the words beside the card */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .inspect__panel {
+    grid-template-columns: auto minmax(0, 22rem);
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .inspect__card {
+    width: calc((100svh - 4rem) * 0.7);
+  }
+
+  .inspect__words {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .inspect__buttons {
+    justify-content: start;
+  }
 }
 
 /* ---------- The story: sell it, summon it, take it to the bosses (stacked; story.js pins it) ---------- */
@@ -983,6 +1257,11 @@
 
 /* filtered out (set.js). A class, not [hidden]: that one is !important, and Flip shows a leaving card while it
    fades by setting its display inline */
+/* its glare (set.js) stays inside the face's rounded edge */
+.set-card__face {
+  overflow: hidden;
+}
+
 .set-card--out {
   display: none;
 }

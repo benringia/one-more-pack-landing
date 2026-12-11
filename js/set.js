@@ -1,5 +1,6 @@
 // The set. The element filters move the cards to their new places with GSAP Flip: cards that leave fade out where
-// they were, cards that come in fade in at their new place, the rest glide over. Every card tilts toward the pointer.
+// they were, cards that come in fade in at their new place, the rest glide over. Every card tilts toward the pointer,
+// the light on its face following it.
 import { countText, shows } from './set-filter.js';
 import { EASE, onMotionChange, reduced, swapText } from './motion.js';
 import { addTilt } from './tilt.js';
@@ -66,5 +67,11 @@ export function initSet(section) {
   onMotionChange(settle);
   filters.hidden = false;
 
-  for (const card of cards) addTilt(card.querySelector('.set-card__face'));
+  for (const card of cards) {
+    const face = card.querySelector('.set-card__face');
+    const glare = document.createElement('span');
+    glare.className = 'card__glare';
+    face.append(glare);
+    addTilt(face, { glare });
+  }
 }
