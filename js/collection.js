@@ -3,17 +3,19 @@
 // wears a New tag as it turns over. Kept in the browser between visits (tally.js reads it back with care).
 import { CARDS, rarityKey } from './cards.js';
 import { addPack, emptyTally, readTally, tallyWords } from './tally.js';
-import { EASE, reduced, swapText } from './motion.js';
+import { EASE, onMotionChange, reduced, swapText } from './motion.js';
 
 const { gsap } = window;
 
 const STORAGE_KEY = 'omp-tally';
 
-function load() {
+// The tally as kept, read again before each pack (another tab may have opened some); null when storage is blocked
+// (private modes): the tally then lasts until the page is left
+function stored() {
   try {
     return readTally(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return emptyTally(); // storage can be blocked (private modes): the tally then lasts until the page is left
+    return null;
   }
 }
 
@@ -55,8 +57,9 @@ export function initCollection(root) {
     return tag;
   });
 
-  let tally = load();
+  let tally = stored() ?? emptyTally();
   let waiting = null; // the opened pack's pulls, counted once its cards are down
+  let pop = null; // the new slots lighting up
 
   const light = (names) =>
     names.map((name) => {
@@ -81,6 +84,8 @@ export function initCollection(root) {
   // it turns over. The count waits for the cards to be down, so it never gives the hit card away early.
   root.addEventListener('omp:pull', ({ detail }) => {
     waiting = detail.pulls;
+    tally = stored() ?? tally;
+    light(tally.found);
     const seen = new Set(tally.found);
     const firsts = new Set();
     detail.pulls.forEach(({ card }, i) => {
@@ -94,6 +99,8 @@ export function initCollection(root) {
     const { state } = root.dataset;
     if (state === 'sealed') tags.forEach((tag) => (tag.hidden = true));
     if (state !== 'revealed' || !waiting) return;
+    tally = stored() ?? tally;
+    light(tally.found);
     const result = addPack(tally, waiting);
     waiting = null;
     tally = result.tally;
@@ -101,10 +108,11 @@ export function initCollection(root) {
     write(false);
     const lit = light(result.fresh);
     if (lit.length === 0 || reduced()) return;
-    gsap.fromTo(
+    pop = gsap.fromTo(
       lit,
       { scaleY: 0, opacity: 0 },
       { scaleY: 1, opacity: 1, duration: 0.5, stagger: 0.06, ease: EASE.pop, clearProps: 'transform,opacity' },
     );
   }).observe(root, { attributes: true, attributeFilter: ['data-state'] });
+  onMotionChange(() => pop?.progress(1));
 }

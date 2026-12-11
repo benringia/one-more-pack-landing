@@ -24,3 +24,13 @@ export function cardFacts(pull) {
     worth: foil ? `Foil: sells for ${price} in the game.` : `Sells for ${price} in the game.`,
   };
 }
+
+// The button over a card in the row: what it opens, and whether the card is the visitor's first of it
+export function lookLabel({ card, foil }, fresh) {
+  return `Look at ${fresh ? 'your new ' : ''}${foil ? 'foil ' : ''}${card.name}`;
+}
+
+// The close-up's side, read out as it turns over
+export function sideWords(side) {
+  return side === 'back' ? 'Showing its back.' : 'Showing its front.';
+}

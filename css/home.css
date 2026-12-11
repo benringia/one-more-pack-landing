@@ -306,7 +306,9 @@
 
 .tally__bar {
   display: grid;
-  grid-template-columns: repeat(37, minmax(0, 1fr));
+  /* a column for each card in the set (collection.js makes the slots) */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
   height: 0.5rem;
 }
@@ -372,8 +374,9 @@
   cursor: grabbing;
 }
 
-/* pack-feel.js floats and leans the sealed pack: its two wrappers are ready for it */
-.opening:is([data-state="sealed"], [data-state="tearing"]) :is(.pack__float, .pack__turn) {
+/* pack-feel.js floats and leans the sealed pack: its two wrappers are ready for it, and stay so while it straightens
+   as the cards rise */
+.opening:is([data-state="sealed"], [data-state="tearing"], [data-state="opening"]) :is(.pack__float, .pack__turn) {
   will-change: transform;
 }
 
@@ -566,6 +569,12 @@
   cursor: zoom-in;
 }
 
+/* the card out up close leaves its place in the row empty (important: the reveal sets and clears the cards' opacity
+   inline, and may do so while it's out, when the Motion switch finishes the reveal) */
+.pull > .card[data-looking] {
+  opacity: 0 !important;
+}
+
 .card__look {
   position: absolute;
   inset: 0;
@@ -621,7 +630,8 @@
   overflow: hidden;
   background: transparent;
   color: var(--text);
-  /* the page behind holds still: no panning here (a pinch still zooms), and inspect.js stops the wheel */
+  /* the page behind holds still: no panning here (a pinch still zooms), and inspect.js stops the wheel unless it
+     zooms or scrolls the panel */
   touch-action: pinch-zoom;
   overscroll-behavior: none;
 }
@@ -630,27 +640,30 @@
   background: transparent;
 }
 
-/* a tap on the dim sends the card home: the panel lets taps through except on the card and the words */
 .inspect__dim {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 40%, rgb(26 19 64 / 0.84), rgb(13 9 32 / 0.96));
 }
 
+/* Over the dim, the whole screen: a tap on it beside the card and the words sends the card home (inspect.js). It
+   scrolls when they don't fit (a short screen, or zoomed in), and only then does a finger pan it. */
 .inspect__panel {
   position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
+  align-content: safe center;
   gap: 0.5rem;
-  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1rem var(--gutter);
-  pointer-events: none;
+  touch-action: pinch-zoom;
 }
 
-.inspect__stage,
-.inspect__words {
-  pointer-events: auto;
+.inspect__panel[data-scrolls] {
+  touch-action: pan-y pinch-zoom;
 }
 
 /* the card turns in 3D as it's dragged, and the drag never scrolls */
@@ -664,8 +677,13 @@
   cursor: grabbing;
 }
 
+/* on its way home it no longer turns to the pointer or the drag */
+.inspect[data-closing] .inspect__stage {
+  pointer-events: none;
+}
+
 .inspect__card {
-  width: min(68vw, 19rem, calc((100svh - 18rem) * 0.7));
+  width: max(8rem, min(68vw, 19rem, calc((100svh - 18rem) * 0.7)));
   isolation: isolate;
 }
 
@@ -717,7 +735,7 @@
   }
 
   .inspect__card {
-    width: calc((100svh - 4rem) * 0.7);
+    width: max(8rem, calc((100svh - 4rem) * 0.7));
   }
 
   .inspect__words {
@@ -1255,13 +1273,13 @@
   min-width: 0;
 }
 
-/* filtered out (set.js). A class, not [hidden]: that one is !important, and Flip shows a leaving card while it
-   fades by setting its display inline */
 /* its glare (set.js) stays inside the face's rounded edge */
 .set-card__face {
   overflow: hidden;
 }
 
+/* filtered out (set.js). A class, not [hidden]: that one is !important, and Flip shows a leaving card while it
+   fades by setting its display inline */
 .set-card--out {
   display: none;
 }

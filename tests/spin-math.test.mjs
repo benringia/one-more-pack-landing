@@ -2,7 +2,7 @@
 // turn to where its spin would carry it. Angles are GSAP rotationY in degrees; speeds in degrees a second.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { settleAngle, sideOf, spinSpeed } from '../js/spin-math.js';
+import { settleAngle, sideOf, spinSpeed, trueWidth } from '../js/spin-math.js';
 
 test('let go still, a card lands on the nearest side', () => {
   assert.equal(settleAngle(30, 0), 0);
@@ -52,4 +52,26 @@ test('a drag held still at the end has no speed', () => {
   assert.equal(spinSpeed([{ t: 0, angle: 0 }, { t: 300, angle: 90 }, { t: 900, angle: 90 }]), 0);
   assert.equal(spinSpeed([{ t: 10, angle: 45 }]), 0);
   assert.equal(spinSpeed([]), 0);
+});
+
+// A card in the row is turned a little: its box on screen is wider than the card. The close-up flies from the card's
+// own width, worked back from the box, its height to width and its turn.
+test('a card turned 0 degrees is as wide as its box', () => {
+  assert.equal(trueWidth({ width: 100, ratio: 1.4, rotation: 0 }), 100);
+});
+
+test('a turned card is narrower than its box', () => {
+  const turn = (10 * Math.PI) / 180;
+  const box = 100 * Math.cos(turn) + 140 * Math.sin(turn); // 122.8
+  assert.ok(Math.abs(trueWidth({ width: box, ratio: 1.4, rotation: 10 }) - 100) < 1e-9);
+  assert.ok(Math.abs(trueWidth({ width: box, ratio: 1.4, rotation: -10 }) - 100) < 1e-9);
+});
+
+test('a card on its side is its box height wide', () => {
+  assert.ok(Math.abs(trueWidth({ width: 140, ratio: 1.4, rotation: 90 }) - 100) < 1e-9);
+});
+
+test('a bad turn counts as none, and an empty box is no width', () => {
+  assert.equal(trueWidth({ width: 100, ratio: 1.4, rotation: Number.NaN }), 100);
+  assert.equal(trueWidth({ width: 0, ratio: 1.4, rotation: 10 }), 0);
 });

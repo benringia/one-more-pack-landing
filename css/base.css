@@ -422,23 +422,17 @@ code {
   container: pack / inline-size;
   position: relative;
   aspect-ratio: 0.66;
-  /* the home page's pack-feel.js moves these: how high the pack floats (0 to 1) and its lean (degrees) */
-  --rise: 0;
-  --shadow-x: 0;
 }
 
-/* its shadow on the counter, smaller and lighter as the pack floats up, sliding away from its lean */
-.pack::before {
-  content: "";
+/* its shadow on the counter (on the home page pack-feel.js shrinks it as the pack floats up and slides it away from
+   its lean) */
+.pack__shadow {
   position: absolute;
   left: 4%;
   right: 4%;
   bottom: -7%;
   height: 14%;
   background: radial-gradient(closest-side, rgb(8 4 24 / 0.8), transparent);
-  translate: calc(var(--shadow-x) * 0.6%) 0;
-  scale: calc(1 - var(--rise) * 0.1);
-  opacity: calc(1 - var(--rise) * 0.3);
 }
 
 /* The home page's wrappers inside the pack (pack-feel.js): one floats, the other leans, each the pack's whole box */

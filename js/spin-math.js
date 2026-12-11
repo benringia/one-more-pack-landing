@@ -26,3 +26,10 @@ export function spinSpeed(samples) {
   const start = samples.find((sample) => sample.t >= end.t - 100) ?? end;
   return end.t > start.t ? ((end.angle - start.angle) / (end.t - start.t)) * 1000 : 0;
 }
+
+// A card's own width from its box on screen: a card height `ratio` times its width, turned `rotation` degrees in the
+// page, fills a box `width` wide (inspect.js flies the close-up from the row card's true size, not its box's)
+export function trueWidth({ width, ratio, rotation }) {
+  const turn = ((Number.isFinite(rotation) ? rotation : 0) * Math.PI) / 180;
+  return width / (Math.abs(Math.cos(turn)) + ratio * Math.abs(Math.sin(turn)));
+}

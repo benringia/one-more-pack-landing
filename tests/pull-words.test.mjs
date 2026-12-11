@@ -31,7 +31,7 @@ test('every card reads with the right article', () => {
 });
 
 // The close-up of a pulled card (inspect.js): what it is, its number in the set and what it sells for in the game
-import { cardFacts } from '../js/pull-words.js';
+import { cardFacts, lookLabel, sideWords } from '../js/pull-words.js';
 
 test("a close-up names the card's rarity and element by the names players read, and its number", () => {
   assert.deepEqual(cardFacts(pull('Solarion')), {
@@ -47,4 +47,21 @@ test('a foil close-up says so, and sells for 3x', () => {
   const { name, worth } = cardFacts(pull('Zappit', true));
   assert.equal(name, 'Foil Zappit');
   assert.equal(worth, 'Foil: sells for $0.60 in the game.');
+});
+
+// The button over each card in the row says what it opens, and whether the card is new to the visitor's collection
+test('a card button names the card, foil or not', () => {
+  assert.equal(lookLabel(pull('Solarion', false), false), 'Look at Solarion');
+  assert.equal(lookLabel(pull('Zappit', true), false), 'Look at foil Zappit');
+});
+
+test('a card found for the first time is your new one', () => {
+  assert.equal(lookLabel(pull('Solarion', false), true), 'Look at your new Solarion');
+  assert.equal(lookLabel(pull('Zappit', true), true), 'Look at your new foil Zappit');
+});
+
+// Turned over, the close-up says which side shows (read out, not shown)
+test('the side showing, in words', () => {
+  assert.equal(sideWords('front'), 'Showing its front.');
+  assert.equal(sideWords('back'), 'Showing its back.');
 });

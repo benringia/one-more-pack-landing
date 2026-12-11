@@ -1,7 +1,7 @@
 // The sealed pack, alive in your hands: it floats a little over the counter, leans toward a mouse while the light on
 // its foil follows it, squashes under a press on its strip and rattles when tapped. Full motion only, and only while
 // it is sealed. opening.js moves the pack itself; this moves the two wrappers inside it (.pack__float for the float,
-// .pack__turn for the lean, the squash and the rattle), so the two never fight over one transform.
+// .pack__turn for the lean, the squash and the rattle) and its shadow, so the two never fight over one transform.
 import { glareFor, tiltFor } from './tilt-math.js';
 import { EASE, reduced } from './motion.js';
 
@@ -25,7 +25,8 @@ export function initPackFeel(root) {
   const sheen = pack?.querySelector('.pack__sheen');
   const strip = pack?.querySelector('.pack__strip');
   const tab = pack?.querySelector('.pack__tab');
-  if (!float || !turn || !body || !glare || !sheen || !strip || !tab) return;
+  const shadow = pack?.querySelector('.pack__shadow');
+  if (!float || !turn || !body || !glare || !sheen || !strip || !tab || !shadow) return;
 
   const sealed = () => SEALED.has(root.dataset.state);
   const mm = gsap.matchMedia();
@@ -39,12 +40,12 @@ export function initPackFeel(root) {
         stops.push(() => el.removeEventListener(type, fn, options));
       };
 
-      // The float: up and back down, round and round, while the pack is sealed and on screen. The shadow on the
-      // counter shrinks and fades a little as the pack rises (--rise, read by base.css).
+      // The float: up and back down, round and round, while the pack is sealed and on screen. Its shadow on the
+      // counter shrinks and fades a little as the pack rises.
       const bob = gsap
         .timeline({ repeat: -1, yoyo: true, paused: true })
         .to(float, { y: FLOAT.y, rotation: FLOAT.rotation, duration: FLOAT.duration, ease: 'sine.inOut' })
-        .to(pack, { '--rise': 1, duration: FLOAT.duration, ease: 'sine.inOut' }, 0);
+        .to(shadow, { scale: 0.9, opacity: 0.7, duration: FLOAT.duration, ease: 'sine.inOut' }, 0);
       let onScreen = true;
       const playBob = () => (onScreen && sealed() ? bob.play() : bob.pause());
       const watch = 'IntersectionObserver' in window
@@ -79,7 +80,7 @@ export function initPackFeel(root) {
         gsap.to(turn, { ...turned, y: -LIFT, transformPerspective: 700, ...ease });
         gsap.to(glare, { ...light, opacity: 1, ...ease });
         gsap.to(sheen, { xPercent: -0.5 * light.xPercent, ...ease });
-        gsap.to(pack, { '--shadow-x': -turned.rotationY, ...ease });
+        gsap.to(shadow, { xPercent: -0.6 * turned.rotationY, ...ease });
       };
       const settle = (duration) => {
         box = null;
@@ -87,7 +88,7 @@ export function initPackFeel(root) {
         gsap.to(turn, { rotationX: 0, rotationY: 0, y: 0, ...ease });
         gsap.to(glare, { xPercent: 0, yPercent: 0, opacity: 0, ...ease });
         gsap.to(sheen, { xPercent: 0, ...ease });
-        gsap.to(pack, { '--shadow-x': 0, ...ease });
+        gsap.to(shadow, { xPercent: 0, ...ease });
       };
       if (conditions.fine) {
         listen(root, 'pointerenter', measure);
@@ -98,12 +99,19 @@ export function initPackFeel(root) {
         listen(window, 'resize', () => (box = null), { passive: true });
       }
 
-      // The squash: a press on the strip squeezes the pack a little, and it springs back when let go
+      // The squash: a press on the strip squeezes the pack a little, and it springs back when let go (if it tore
+      // open meanwhile, the state change below has straightened it)
+      let squashed = false;
       listen(strip, 'pointerdown', (event) => {
         if (!sealed() || event.button !== 0) return;
+        squashed = true;
         gsap.to(turn, { scaleX: 1.03, scaleY: 0.96, duration: 0.12, ease: EASE.out, overwrite: 'auto' });
       });
-      const unsquash = () => gsap.to(turn, { scaleX: 1, scaleY: 1, duration: 0.5, ease: EASE.pop, overwrite: 'auto' });
+      const unsquash = () => {
+        if (!squashed) return;
+        squashed = false;
+        if (sealed()) gsap.to(turn, { scaleX: 1, scaleY: 1, duration: 0.5, ease: EASE.pop, overwrite: 'auto' });
+      };
       listen(strip, 'pointerup', unsquash);
       listen(strip, 'pointercancel', unsquash);
 
@@ -132,7 +140,7 @@ export function initPackFeel(root) {
         rattle?.progress(1);
         bob.pause();
         gsap.to(float, { y: 0, rotation: 0, duration: 0.25, ease: EASE.out, overwrite: 'auto' });
-        gsap.to(pack, { '--rise': 0, duration: 0.25, ease: EASE.out });
+        gsap.to(shadow, { scale: 1, opacity: 1, duration: 0.25, ease: EASE.out });
         settle(0.25);
         gsap.to(turn, { scaleX: 1, scaleY: 1, rotation: 0, duration: 0.25, ease: EASE.out, overwrite: 'auto' });
       });
@@ -145,11 +153,8 @@ export function initPackFeel(root) {
         watch?.disconnect();
         bob.kill();
         rattle?.kill();
-        gsap.killTweensOf([float, turn, glare, sheen, tab]);
-        // the pack's own tweens are opening.js's: only the shadow's are this module's
-        gsap.killTweensOf(pack, '--rise,--shadow-x');
-        gsap.set([float, turn, glare, sheen, tab], { clearProps: 'transform,opacity' });
-        gsap.set(pack, { '--rise': 0, '--shadow-x': 0 });
+        gsap.killTweensOf([float, turn, glare, sheen, tab, shadow]);
+        gsap.set([float, turn, glare, sheen, tab, shadow], { clearProps: 'transform,opacity' });
       };
     },
   );
